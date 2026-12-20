@@ -6,6 +6,11 @@ function isAdminUser() {
   return currentAuthUser()?.role === 'admin';
 }
 
+function isPersonalLibrarySong(song) {
+  const user = currentAuthUser();
+  return user?.provider !== 'google' || songOwner(song) === user.username || (songOwner(song) === 'admin' && user.isOwner === true);
+}
+
 function hydrateSong(raw) {
   if (!raw || typeof raw !== 'object') return raw;
   const hasScoreBody = Boolean(
@@ -30,7 +35,10 @@ function hydrateSong(raw) {
     _driveFileId: raw._driveFileId,
     _driveFileName: raw._driveFileName,
     _driveModifiedTime: raw._driveModifiedTime,
-    _opentab: raw._opentab
+    _opentab: raw._opentab,
+    cover: raw.cover,
+    artistImage: raw.artistImage,
+    authorAvatar: raw.authorAvatar
   };
   const normalized = normalizeSongRecord(deserializeSong(JSON.stringify(raw)));
   Object.entries(transient).forEach(([key, value]) => { if (value !== undefined && value !== null) normalized[key] = value; });
@@ -120,7 +128,7 @@ function renderSongList() {
     return;
   }
 
-  songs.forEach(song => {
+  songs.filter(isPersonalLibrarySong).forEach(song => {
     const item = makeDiv('song-item');
     if (song.id === currentSongId) item.classList.add('active');
     const scoreName = song.arrangementName || song.name || '未命名曲譜';

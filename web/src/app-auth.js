@@ -47,21 +47,80 @@
     edit.type = 'button';
     edit.className = 'sidebar-logout-button sidebar-profile-button';
     edit.textContent = '編輯';
-    edit.onclick = async () => {
-      const name = prompt('修改作者顯示名稱', state.user.displayName || state.user.username);
-      if (!name?.trim() || name.trim().length > 80) return;
-      if (typeof dataSource.updateProfile !== 'function') {
-        window.showToast?.('帳號名稱將於Google登入功能開放後啟用。');
-        return;
-      }
+    edit.onclick = openProfileDialog;
+    if (state.user.avatar) {
+      const image = document.createElement('img');
+      image.className = 'sidebar-profile-avatar';
+      image.src = state.user.avatar;
+      image.alt = '';
+      image.onerror = () => image.remove();
+      sidebarSession.append(image);
+    }
+    sidebarSession.append(identity, edit, action);
+  }
+
+  async function encodeAvatar(file) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10 * 1024 * 1024) throw new Error('INVALID_AVATAR');
+    const bitmap = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 160;
+      const context = canvas.getContext('2d');
+      const size = Math.min(bitmap.width, bitmap.height);
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, 160, 160);
+      context.drawImage(bitmap, (bitmap.width - size) / 2, (bitmap.height - size) / 2, size, size, 0, 0, 160, 160);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    } finally { bitmap.close(); }
+  }
+
+  function openProfileDialog() {
+    if (state.user?.provider !== 'google' || typeof dataSource.updateProfile !== 'function') {
+      window.showToast?.('請使用Google帳號登入後編輯個人資料。');
+      return;
+    }
+    const dialog = document.createElement('dialog');
+    dialog.className = 'login-dialog profile-dialog';
+    dialog.innerHTML = `<form class="login-form"><h2>編輯個人資料</h2><img class="profile-avatar-preview" alt="頭像預覽"><label>公開暱稱<input name="displayName" maxlength="80" required></label><label>上傳頭像<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="profile-remove-avatar">移除頭像</button><p class="login-error" role="alert"></p><button type="submit" class="login-submit-button">儲存</button><button type="button" class="login-cancel-button">取消</button></form>`;
+    const form = dialog.querySelector('form');
+    const preview = dialog.querySelector('img');
+    const error = dialog.querySelector('.login-error');
+    const save = form.querySelector('[type=submit]');
+    const input = form.elements.avatar;
+    form.elements.displayName.value = state.user.displayName || state.user.username;
+    let avatar;
+    let generation = 0;
+    const showPreview = value => { preview.hidden = !value; if (value) preview.src = value; else preview.removeAttribute('src'); };
+    showPreview(state.user.avatar);
+    input.onchange = async () => {
+      if (!input.files[0]) return;
+      const current = ++generation;
+      save.disabled = true;
+      error.textContent = '';
       try {
-        const result = await dataSource.updateProfile(name.trim());
+        const data = await encodeAvatar(input.files[0]);
+        if (generation === current) { avatar = data; showPreview(data); }
+      } catch { if (generation === current) error.textContent = '請選擇10MB以內的JPG、PNG或WebP圖片。'; }
+      finally { if (generation === current) save.disabled = false; }
+    };
+    dialog.querySelector('.profile-remove-avatar').onclick = () => { generation++; avatar = ''; input.value = ''; showPreview(''); save.disabled = false; };
+    dialog.querySelector('.login-cancel-button').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => dialog.remove());
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const name = form.elements.displayName.value.trim();
+      if (!name || save.disabled) return;
+      save.disabled = true;
+      try {
+        const result = await dataSource.updateProfile(name, avatar);
         state.user = result.user;
         updateSessionUi();
-        window.dispatchEvent(new CustomEvent('opentab:auth-changed', { detail: { user: state.user } }));
-      } catch (error) { window.showToast?.('名稱更新失敗'); }
+        dialog.close();
+        window.dispatchEvent(new CustomEvent('opentab:auth-changed', { detail: { user: state.user, profileChanged: true } }));
+      } catch { error.textContent = '個人資料更新失敗，請再試一次。'; save.disabled = false; }
     };
-    sidebarSession.append(identity, edit, action);
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   function openLoginModal(route = null) {

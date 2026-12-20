@@ -110,7 +110,11 @@ export class ServerDataSource {
   session() { return this.request('session'); }
   login(username, password) { this.clearCatalogCache(); return this.request('login', { method: 'POST', body: { username, password } }); }
   logout() { this.clearCatalogCache(); return this.request('logout', { method: 'POST', body: {} }); }
-  updateProfile(displayName) { return this.request('profile', { method:'POST', body:{ displayName } }); }
+  async updateProfile(displayName, avatar) {
+    const result = await this.request('profile', { method:'POST', body:{ displayName, avatar } });
+    this.clearCatalogCache();
+    return result;
+  }
   loadSong(fileId) {
     if (!this.pendingSongs.has(fileId)) {
       const pending = this.driveRequest('catalog-song', { params: { fileId } }, '讀取曲譜…')

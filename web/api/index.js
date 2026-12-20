@@ -981,6 +981,59 @@ async function readArtistMedia() {
   return (await readArtistMediaState()).media;
 }
 
+// Each account has its own record to avoid overwriting another user's profile.
+let profileFolderRequest;
+async function profileFolder(create = false) {
+  const query = new URLSearchParams({ q: `'${PUBLIC_FOLDER_ID}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder' and name = 'Users'`, fields: 'files(id)', pageSize: '100' });
+  const find = async () => (await (await driveFetch(`/files?${query}`)).json()).files?.[0]?.id;
+  if (!create) return find();
+  if (!profileFolderRequest) profileFolderRequest = (async () => {
+    const existing = await find();
+    if (existing) return existing;
+    const response = await driveFetch('/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Users', mimeType: 'application/vnd.google-apps.folder', parents: [PUBLIC_FOLDER_ID] }) });
+    return (await response.json()).id;
+  })().finally(() => { profileFolderRequest = null; });
+  return profileFolderRequest;
+}
+
+function profileFileName(username) {
+  const id = String(username || '').match(/^google:([A-Za-z0-9_-]+)$/)?.[1];
+  return id ? `user-${id}.json` : null;
+}
+
+async function readPublicProfile(username, folder) {
+  const name = profileFileName(username);
+  if (!name) return null;
+  const id = folder ?? await profileFolder();
+  if (!id) return null;
+  const file = await findNamedJsonFile(id, name);
+  if (!file) return null;
+  const record = await readDriveJson(file.id, 'INVALID_PROFILE');
+  return record.username === username ? record : null;
+}
+
+function profileAvatarUrl(record) {
+  return record?.avatar ? `/api?action=avatar&user=${encodeURIComponent(record.username)}&v=${encodeURIComponent(record.updatedAt || '')}` : '';
+}
+
+export function validateProfileAvatar(value) {
+  if (value === '') return '';
+  if (typeof value !== 'string' || value.length > 180000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) throw new Error('INVALID_AVATAR');
+  const bytes = Buffer.from(value.split(',')[1], 'base64');
+  if (bytes.length < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes.at(-2) !== 255 || bytes.at(-1) !== 217) throw new Error('INVALID_AVATAR');
+  return value;
+}
+
+async function updatePublicProfile(session, displayName, avatar) {
+  const name = profileFileName(session.username);
+  if (!name) throw new Error('PROFILE_FORBIDDEN');
+  const folder = await profileFolder(true);
+  const previous = await readPublicProfile(session.username, folder);
+  const record = { username: session.username, displayName, avatar: avatar === undefined ? previous?.avatar || '' : validateProfileAvatar(avatar), updatedAt: Date.now() };
+  await writeNamedJsonFile(folder, name, record);
+  return record;
+}
+
 async function ensureArtistMediaEntry(artistName, albumName = '') {
   const state = await readArtistMediaState();
   const ensured = ensureArtistAlbumData(state.media, artistName, albumName);
@@ -1102,6 +1155,18 @@ async function buildPublicCatalog() {
     .filter(item => item?.public === true)
     .map(item => enrichSongMedia(item, media))
     .sort((a, b) => String(b._driveModifiedTime || '').localeCompare(String(a._driveModifiedTime || '')));
+  const folder = await profileFolder();
+  if (folder) {
+    const owners = [...new Set(songs.map(songOwner).filter(profileFileName))];
+    const profiles = new Map();
+    for (let i = 0; i < owners.length; i += DRIVE_READ_CONCURRENCY) {
+      await Promise.all(owners.slice(i, i + DRIVE_READ_CONCURRENCY).map(async owner => profiles.set(owner, await readPublicProfile(owner, folder))));
+    }
+    for (const song of songs) {
+      const profile = profiles.get(songOwner(song));
+      if (profile) Object.assign(song, { author: profile.displayName, authorAvatar: profileAvatarUrl(profile) });
+    }
+  }
   return { works: aggregateCatalogWorks(songs), songs };
 }
 
@@ -1160,7 +1225,7 @@ async function saveUserSong(session, song) {
 
   const entry = await readManagedEntry(fileId);
   if (!canEditSong(session, entry.song)) throw new Error('EDIT_FORBIDDEN');
-  return updateSongFile(fileId, { ...song, name: entry.song.name }, entry.song._opentab, entry.song);
+  return updateSongFile(fileId, { ...song, name: entry.song.name, author: entry.song.author }, entry.song._opentab, entry.song);
 }
 
 async function renameSongArrangement(session, fileId, arrangementName) {
@@ -1193,7 +1258,7 @@ async function publishSong(session, song) {
     public: true,
     publishedAt: entry.song?._opentab?.publishedAt || Date.now()
   });
-  const saved = await updateSongFile(fileId, { ...song, name, arrangementName, artist }, permission, entry.song);
+  const saved = await updateSongFile(fileId, { ...song, name, arrangementName, artist, author: entry.song.author }, permission, entry.song);
   await writePermissionRecord(fileId, permission);
   return saved;
 }
@@ -1246,7 +1311,11 @@ async function handleGoogleLibrary(req, res, action, session) {
   const personal = new PersonalLibrary(session, cleanSongForWrite, songFileName);
   const sharedOwnerFolder = session.isOwner === true && session.folderId === PUBLIC_FOLDER_ID;
   const reply = value => { json(res, 200, value); return true; };
-  if (action === 'library' && req.method === 'GET') return reply({ songs: await personal.list() });
+  const enrich = async song => enrichSongMedia(song, await readArtistMedia());
+  if (action === 'library' && req.method === 'GET') {
+    const [songs, media] = await Promise.all([personal.list(), readArtistMedia()]);
+    return reply({ songs: songs.map(song => enrichSongMedia(song, media)) });
+  }
   if (req.method !== 'POST' || !['profile','save','delete','rename','visibility','hide','publish','clone'].includes(action)) return false;
   const body = await readBody(req);
   // Legacy central operations still require their existing ACLs.
@@ -1263,18 +1332,20 @@ async function handleGoogleLibrary(req, res, action, session) {
     }
   }
   if (action === 'profile') {
+    if (body.avatar !== undefined) validateProfileAvatar(body.avatar);
     const displayName = await personal.profile(body.displayName);
+    const profile = await updatePublicProfile(session, displayName, body.avatar);
     const next = { ...session, displayName };
     setGoogleSession(res, next);
-    return reply({ user: publicSession(next) });
+    return reply({ user: { ...publicSession(next), avatar: profileAvatarUrl(profile) } });
   }
   if (action === 'clone') {
     const entry = await readManagedEntry(id);
     if (!songIsPublic(entry.song)) throw new Error('PUBLIC_SONG_NOT_AVAILABLE');
     const copy = { ...entry.song, id: createCatalogId('song'), arrangementId: createCatalogId('arr'), createdAt: Date.now() };
-    return reply({ song: await personal.save(copy, { create:true, link:{ sourcePublicFileId:id } }) });
+    return reply({ song: await enrich(await personal.save(copy, { create:true, link:{ sourcePublicFileId:id } })) });
   }
-  if (action === 'save' && (!id || isPersonalId(id))) return reply({ song: await personal.save(body.song) });
+  if (action === 'save' && (!id || isPersonalId(id))) return reply({ song: await enrich(await personal.save(body.song)) });
   if (!isPersonalId(id)) { if (action === 'publish' && !id) throw new Error('SAVE_BEFORE_PUBLISH'); return false; }
   const owned = await personal.read(id);
   const link = owned._opentab;
@@ -1284,7 +1355,7 @@ async function handleGoogleLibrary(req, res, action, session) {
     if (entry.folderId !== PUBLIC_FOLDER_ID || songOwner(entry.song) !== session.username) throw new Error('PUBLIC_LINK_FORBIDDEN');
     return entry;
   }
-  if (action === 'rename') return reply({ song: await personal.rename(id, body.arrangementName) });
+  if (action === 'rename') return reply({ song: await enrich(await personal.rename(id, body.arrangementName)) });
   if (action === 'delete') {
     const entry = await linkedPublic();
     if (entry) await setPublicState(session, entry.file.id, false);
@@ -1297,7 +1368,7 @@ async function handleGoogleLibrary(req, res, action, session) {
     const entry = await linkedPublic();
     if (!entry) throw new Error('PUBLISH_REQUIRED');
     await setPublicState(session, entry.file.id, visible);
-    return reply({ song: await personal.save(owned, { link:{ public:visible } }) });
+    return reply({ song: await enrich(await personal.save(owned, { link:{ public:visible } })) });
   }
   if (action === 'publish') {
     const input = body.song;
@@ -1314,14 +1385,14 @@ async function handleGoogleLibrary(req, res, action, session) {
       if (privateSong.artist) await ensureArtistMediaEntry(privateSong.artist, privateSong.album);
       await writePermissionRecord(raw, permission);
       const updated = await personal.save(privateSong, { link:{ public:true, publicFileId:raw, publishedAt } });
-      return reply({ song:{ ...updated, _driveFileId:raw }, privateSong:updated });
+      return reply({ song:{ ...await enrich(updated), _driveFileId:raw }, privateSong:await enrich(updated) });
     }
     const publicSong = entry
       ? await updateSongFile(entry.file.id, privateSong, permission, entry.song)
       : await createSongFile(PUBLIC_FOLDER_ID, privateSong, permission);
     if (entry) await writePermissionRecord(entry.file.id, permission);
     const updated = await personal.save(privateSong, { link:{ public:true, publicFileId:publicSong._driveFileId, publishedAt } });
-    return reply({ song:publicSong, privateSong:updated });
+    return reply({ song:await enrich(publicSong), privateSong:await enrich(updated) });
   }
   return false;
 }
@@ -1343,7 +1414,24 @@ export default async function handler(req, res) {
     }
     if (action === 'google-start' && req.method === 'GET') return googleStart(req, res);
     if (action === 'session' && req.method === 'GET') {
-      return json(res, 200, { user: publicSession(currentSession(req)), googleOAuthEnabled: googleConfigured(), legacyLoginEnabled: !googleConfigured() && process.env.GOOGLE_AUTH_REQUIRED !== '1' });
+      const session = currentSession(req);
+      const user = publicSession(session);
+      if (session?.provider === 'google') {
+        const profile = await readPublicProfile(session.username).catch(error => { console.error('Profile lookup failed', error); return null; });
+        if (profile) Object.assign(user, { displayName: profile.displayName, avatar: profileAvatarUrl(profile) });
+      }
+      return json(res, 200, { user, googleOAuthEnabled: googleConfigured(), legacyLoginEnabled: !googleConfigured() && process.env.GOOGLE_AUTH_REQUIRED !== '1' });
+    }
+
+    if (action === 'avatar' && req.method === 'GET') {
+      const profile = await readPublicProfile(requestUrl.searchParams.get('user'));
+      if (!profile?.avatar) return json(res, 404, { error: 'AVATAR_NOT_AVAILABLE' });
+      const data = validateProfileAvatar(profile.avatar);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.end(Buffer.from(data.split(',')[1], 'base64'));
     }
 
     if (action === 'login' && req.method === 'POST') {
@@ -1373,7 +1461,8 @@ export default async function handler(req, res) {
         const session = requireSession(req, res);
         if (!session) return;
         if (session.provider !== 'google') return json(res, 403, { error: 'PERSONAL_FILE_FORBIDDEN' });
-        return json(res, 200, { song: await new PersonalLibrary(session, cleanSongForWrite, songFileName).read(fileId) });
+        const [song, media] = await Promise.all([new PersonalLibrary(session, cleanSongForWrite, songFileName).read(fileId), readArtistMedia()]);
+        return json(res, 200, { song: enrichSongMedia(song, media) });
       }
       const [entry, media] = await Promise.all([readManagedEntry(fileId), readArtistMedia()]);
       const session = currentSession(req);

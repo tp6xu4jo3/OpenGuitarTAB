@@ -22,6 +22,22 @@ export function arrangementAuthor(arrangement) {
   return String(arrangement?.author || arrangement?.uploadedBy || '未知作者').trim() || '未知作者';
 }
 
+function arrangementAuthorKey(arrangement) {
+  return String(arrangement?.owner || arrangementAuthor(arrangement));
+}
+
+function authorProfiles(works) {
+  const profiles = new Map();
+  for (const work of works) for (const arrangement of work.arrangements || []) {
+    const key = arrangementAuthorKey(arrangement);
+    const profile = profiles.get(key) || { key, name: arrangementAuthor(arrangement), avatar: '', count: 0 };
+    profile.count++;
+    if (arrangement.authorAvatar) profile.avatar = arrangement.authorAvatar;
+    profiles.set(key, profile);
+  }
+  return [...profiles.values()].sort((a,b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-Hant'));
+}
+
 export function collectAuthors(works = []) {
   const counts = new Map();
   for (const work of works) for (const arrangement of work.arrangements || []) {
@@ -31,15 +47,16 @@ export function collectAuthors(works = []) {
   return [...counts.keys()].sort((a,b) => counts.get(b) - counts.get(a) || a.localeCompare(b, 'zh-Hant'));
 }
 
-export function filterWorks(works = [], { query = '', artist = '', author = '' } = {}) {
+export function filterWorks(works = [], { query = '', artist = '', author = '', authorKey = '', showAuthors = true } = {}) {
   const q = normalizeText(query);
   const selectedArtist = String(artist || '').trim();
   return works.filter(work => {
     if (selectedArtist && String(work?.artist || '').trim() !== selectedArtist) return false;
     if (author && !(work.arrangements || []).some(item => arrangementAuthor(item) === author)) return false;
+    if (authorKey && !(work.arrangements || []).some(item => arrangementAuthorKey(item) === authorKey)) return false;
     if (!q) return true;
     const arrangementText = (work?.arrangements || [])
-      .map(item => [item.arrangementName, item.source, arrangementAuthor(item), item.playStyle].filter(Boolean).join(' '))
+      .map(item => [item.arrangementName, item.source, showAuthors ? arrangementAuthor(item) : '', item.playStyle].filter(Boolean).join(' '))
       .join(' ');
     return normalizeText([work?.name, work?.artist, work?.album, arrangementText].filter(Boolean).join(' ')).includes(q);
   });
@@ -180,7 +197,7 @@ export function installRailDragScroll(rail) {
 }
 
 export class SongBrowser {
-  constructor({ container, searchInput = null, countElement = null, emptyText = '找不到符合條件的曲譜。', renderWorkExtras = null, renderArrangementActions = null } = {}) {
+  constructor({ container, searchInput = null, countElement = null, emptyText = '找不到符合條件的曲譜。', renderWorkExtras = null, renderArrangementActions = null, showAuthors = true } = {}) {
     if (!container) throw new Error('SONG_BROWSER_CONTAINER_REQUIRED');
     this.container = container;
     this.searchInput = searchInput;
@@ -188,6 +205,7 @@ export class SongBrowser {
     this.emptyText = emptyText;
     this.renderWorkExtras = renderWorkExtras;
     this.renderArrangementActions = renderArrangementActions;
+    this.showAuthors = showAuthors;
     this.works = [];
     this.errorText = '';
     this.activeArtist = '';
@@ -244,7 +262,7 @@ export class SongBrowser {
     this.artistNext = createRailButton('next', '向右瀏覽更多藝人', this.artistRail);
     this.artistShell.append(this.artistPrev, this.artistNext);
     this.songShell.after(this.artistHeading, this.artistShell);
-    this.installAuthorRail();
+    if (this.showAuthors) this.installAuthorRail();
 
     this.container.addEventListener('scroll', () => this.syncRailControls(), { passive: true });
     this.artistRail.addEventListener('scroll', () => this.syncRailControls(), { passive: true });
@@ -255,7 +273,7 @@ export class SongBrowser {
       this.railResizeObserver = new ResizeObserver(() => this.syncRailControls());
       this.railResizeObserver.observe(this.container);
       this.railResizeObserver.observe(this.artistRail);
-      this.railResizeObserver.observe(this.authorRail);
+      if (this.showAuthors) this.railResizeObserver.observe(this.authorRail);
     }
   }
 
@@ -263,7 +281,7 @@ export class SongBrowser {
     this.works = Array.isArray(works) ? works : [];
     this.errorText = '';
     if (this.activeArtist && !collectArtists(this.works).includes(this.activeArtist)) this.activeArtist = '';
-    if (this.activeAuthor && !collectAuthors(this.works).includes(this.activeAuthor)) this.activeAuthor = '';
+    if (this.activeAuthor && !authorProfiles(this.works).some(profile => profile.key === this.activeAuthor)) this.activeAuthor = '';
     if (this.expandedWorkId && !this.works.some(work => work.workId === this.expandedWorkId)) this.expandedWorkId = null;
     this.rebuildDataNodes();
     this.render();
@@ -279,12 +297,12 @@ export class SongBrowser {
     this.artistButtons.clear();
     this.container.innerHTML = '';
     this.artistRail.innerHTML = '';
-    this.authorRail.innerHTML = '';
+    if (this.showAuthors) this.authorRail.innerHTML = '';
     this.render();
   }
 
   selectedWorks() {
-    return filterWorks(this.works, { query: this.searchInput?.value || '', artist: this.activeArtist, author: this.activeAuthor });
+    return filterWorks(this.works, { query: this.searchInput?.value || '', artist: this.activeArtist, authorKey: this.activeAuthor, showAuthors: this.showAuthors });
   }
 
   setCardExpanded(card, expanded) {
@@ -342,11 +360,20 @@ export class SongBrowser {
     this.authorRail.addEventListener('scroll', () => this.syncRailControls(), { passive:true });
   }
 
-  createAuthorButton(name, label = name) {
+  createAuthorButton(name, label = name, imageUrl = '') {
     const button = createElement('button', 'artist-filter-button' + (name ? '' : ' artist-filter-all'));
     button.type = 'button';
     const avatar = createElement('span', 'artist-filter-avatar');
-    avatar.append(createElement('span', 'artist-filter-fallback', name ? artistInitial(name) : '全'));
+    avatar.append(createElement('span', 'artist-filter-fallback', name ? artistInitial(label) : '全'));
+    if (imageUrl) {
+      const image = createElement('img', 'artist-filter-image');
+      image.src = imageUrl;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.addEventListener('load', () => avatar.classList.add('has-image'));
+      image.addEventListener('error', () => image.remove());
+      avatar.append(image);
+    }
     button.append(avatar, createElement('span', 'artist-filter-label', label));
     button.onclick = () => { this.activeAuthor = this.activeAuthor === name ? '' : name; this.render(); };
     return button;
@@ -355,9 +382,9 @@ export class SongBrowser {
   rebuildAuthorNodes() {
     this.authorRail.innerHTML = '';
     this.authorButtons.clear();
-    for (const name of collectAuthors(this.works)) {
-      const button = this.createAuthorButton(name);
-      this.authorButtons.set(name, button);
+    for (const profile of authorProfiles(this.works)) {
+      const button = this.createAuthorButton(profile.key, profile.name, profile.avatar);
+      this.authorButtons.set(profile.key, button);
       this.authorRail.append(button);
     }
   }
@@ -453,13 +480,24 @@ export class SongBrowser {
   createArrangementRow(work, arrangement) {
     const row = createElement('div', 'work-card-arrangement');
     row.dataset.arrangementId = arrangement.arrangementId || '';
-    row.dataset.author = arrangementAuthor(arrangement);
+    row.dataset.author = arrangementAuthorKey(arrangement);
     const info = createElement('div', 'work-card-arrangement-info');
     const primary = createElement('div', 'work-card-arrangement-primary');
     const title = createElement('strong', 'work-card-arrangement-title', arrangement.arrangementName || work.name || '未命名曲譜');
     const difficulty = createElement('span', 'work-card-arrangement-difficulty', difficultyLabel(arrangement.difficulty));
     primary.append(title, difficulty);
-    const meta = createElement('div', 'work-card-arrangement-meta', `${playStyleLabel(arrangement.playStyle)} · ${arrangementAuthor(arrangement)}`);
+    const meta = createElement('div', 'work-card-arrangement-meta', playStyleLabel(arrangement.playStyle));
+    if (this.showAuthors) {
+      if (arrangement.authorAvatar) {
+        const image = createElement('img', 'work-card-author-avatar');
+        image.src = arrangement.authorAvatar;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.addEventListener('error', () => image.remove());
+        meta.append(image);
+      }
+      meta.append(document.createTextNode(` · ${arrangementAuthor(arrangement)}`));
+    }
     info.append(primary, meta);
     const actions = createElement('div', 'work-card-arrangement-actions');
     this.renderArrangementActions?.({ work, arrangement, container: actions });
@@ -535,7 +573,7 @@ export class SongBrowser {
     this.emptyState.hidden = true;
     this.container.appendChild(this.emptyState);
     this.rebuildArtistNodes();
-    this.rebuildAuthorNodes();
+    if (this.showAuthors) this.rebuildAuthorNodes();
   }
 
   updateRailButtons(rail, prev, next) {
@@ -570,8 +608,10 @@ export class SongBrowser {
       } else {
         this.updateRailButtons(this.artistRail, this.artistPrev, this.artistNext);
       }
-      if (this.authorsExpanded) { this.authorPrev.hidden = true; this.authorNext.hidden = true; }
-      else this.updateRailButtons(this.authorRail, this.authorPrev, this.authorNext);
+      if (this.showAuthors) {
+        if (this.authorsExpanded) { this.authorPrev.hidden = true; this.authorNext.hidden = true; }
+        else this.updateRailButtons(this.authorRail, this.authorPrev, this.authorNext);
+      }
     });
   }
 
@@ -580,8 +620,10 @@ export class SongBrowser {
     this.songShell.hidden = false;
     this.artistHeading.hidden = Boolean(this.errorText);
     this.artistShell.hidden = Boolean(this.errorText);
-    this.authorHeading.hidden = Boolean(this.errorText);
-    this.authorShell.hidden = Boolean(this.errorText);
+    if (this.showAuthors) {
+      this.authorHeading.hidden = Boolean(this.errorText);
+      this.authorShell.hidden = Boolean(this.errorText);
+    }
     this.container.classList.toggle('is-expanded', this.songsExpanded);
     this.songShell.classList.toggle('is-expanded', this.songsExpanded);
     this.artistRail.classList.toggle('is-expanded', this.artistsExpanded);
@@ -602,7 +644,7 @@ export class SongBrowser {
     }
 
     this.updateArtistSelection();
-    this.updateAuthorSelection();
+    if (this.showAuthors) this.updateAuthorSelection();
     const visibleIds = new Set(this.selectedWorks().map(work => String(work.workId || '')));
     for (const [workId, card] of this.workCards) {
       card.hidden = !visibleIds.has(workId);

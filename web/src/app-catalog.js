@@ -241,6 +241,11 @@ async function editCatalogArrangement(arrangement) {
     await ensureUserLibraryLoaded();
     local = localSongForArrangement(arrangement);
   }
+  // Google admins manage the central published copy, not another user's private Drive.
+  if (!local && window.authState?.user?.role === 'admin') {
+    try { local = replaceSongRecord(await fetchCatalogArrangement(arrangement)); }
+    catch (error) { console.error(error); }
+  }
   if (!local) {
     showToast('找不到可編輯的曲譜');
     return;
@@ -430,6 +435,7 @@ function ensureSongBrowsers() {
   if (!libraryBrowser) {
     libraryBrowser = new SongBrowser({
       container: libraryGrid,
+      showAuthors: false,
       searchInput: ensureLibrarySearchInput(),
       emptyText: '目前沒有曲譜，按＋建立空白曲譜或上傳JSON。',
       renderArrangementActions: renderLibraryArrangementActions
@@ -453,7 +459,7 @@ function renderLibraryGrid() {
     return;
   }
   if (libraryLoadError) libraryBrowser.setError(libraryLoadError);
-  else libraryBrowser.setWorks(worksFromSongs(songs));
+  else libraryBrowser.setWorks(worksFromSongs(songs.filter(isPersonalLibrarySong)));
 }
 
 async function loadCatalog() {
@@ -551,7 +557,7 @@ function ensureLibrarySongLoaded(arrangementId) {
 async function fetchCatalogArrangement(meta) {
   if (!meta?._driveFileId) throw new Error('PUBLIC_FILE_ID_MISSING');
   const result = await dataSource.loadSong(meta._driveFileId);
-  return hydrateSong(result.song);
+  return hydrateSong({ ...result.song, author: meta.author || result.song.author, authorAvatar: meta.authorAvatar });
 }
 
 async function openCatalogPreview(id) {
@@ -653,10 +659,16 @@ function handleRoute() {
     }
     if (songs.some(song => song.arrangementId === id)) { void openLocalEditor(id); return; }
     const requestedHash = location.hash;
-    void ensureUserLibraryLoaded().then(() => {
+    void ensureUserLibraryLoaded().then(async () => {
       if (location.hash !== requestedHash) return;
       if (songs.some(song => song.arrangementId === id)) void openLocalEditor(id);
-      else setRoute('#/catalog');
+      else if (window.authState?.user?.role === 'admin') {
+        await loadCatalog();
+        if (location.hash !== requestedHash) return;
+        const found = findCatalogArrangement(id);
+        if (found && catalogArrangementCanManage(found.arrangement)) await editCatalogArrangement(found.arrangement);
+        else setRoute('#/catalog');
+      } else setRoute('#/catalog');
     });
     return;
   }
@@ -724,6 +736,7 @@ window.addEventListener('opentab:auth-changed', async event => {
     return;
   }
   renderCatalog();
+  if (event.detail?.profileChanged) await loadCatalog();
   if (pendingRoute) setRoute(pendingRoute);
 });
 window.addEventListener('opentab:test-data-reset', async () => {

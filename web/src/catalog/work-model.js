@@ -58,6 +58,7 @@ function arrangementFromCatalogMeta(meta) {
     arrangementName: String(source.arrangementName || source.name || '未命名曲譜'),
     source: String(source.source || ''),
     author: String(source.author || ''),
+    authorAvatar: String(source.authorAvatar || ''),
     playStyle: source.playStyle === 'chord' ? 'chord' : source.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
     difficulty: Number.isFinite(Number(source.difficulty)) ? Math.min(5, Math.max(1, Math.round(Number(source.difficulty)))) : null,
     owner: String(source.owner || ''),

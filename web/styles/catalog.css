@@ -160,3 +160,5 @@
   .work-card-arrangement-info{max-width:calc(100% - 74px)}
   .song-browser-nav-prev{left:8px}.song-browser-nav-next{right:8px}
 }
+
+.work-card-author-avatar{width:16px;height:16px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:5px}
