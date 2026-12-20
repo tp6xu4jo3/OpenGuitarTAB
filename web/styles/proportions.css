@@ -1,0 +1,4 @@
+:root { --sidebar-width: 296px; }
+@media (min-width: 901px) and (max-width: 1100px) { :root { --sidebar-width: 280px; } }
+.brand-name { font-size: 17px; }
+.brand-mark { width: 46px; height: 46px; flex-basis: 46px; border-radius: 12px; }

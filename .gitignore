@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.vercel/
+dist/
+node_modules/
+tests/
+test-data/
+*.ogtab
+*.exe
+*.tmp

@@ -1,0 +1,96 @@
+.content { min-width: 0; }
+.editor-view { --editor-gutter: clamp(8px, 2.2vw, 32px); --editor-radius: 18px; --editor-control-height:43px; --editor-command-width:76px; --editor-command-font-size:16px; container-type:inline-size; }
+.editor-header {
+  position: sticky;
+  top: 12px;
+  z-index: 900;
+  margin: 12px var(--editor-gutter) 0;
+  padding: 16px 18px;
+  background: rgba(247,246,242,.96);
+  border: 1px solid rgba(0,0,0,.07);
+  border-radius: var(--editor-radius);
+  box-shadow: 0 8px 22px rgba(0,0,0,.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.topbar { display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-areas:"back actions title meta"; gap:8px 16px; align-items:center; min-width:0; max-width:100%; }
+.header-left { grid-area:back; min-width:0; display:flex; align-items:center; justify-content:flex-start; gap:10px; flex-wrap:wrap; }
+.header-actions { grid-area:actions; display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.editor-title-wrap { grid-area:title; min-width:0; display:flex; align-items:baseline; justify-content:flex-start; gap:8px; text-align:left; }
+.editor-title-wrap h1 { margin:0; font-size:clamp(24px,3.2vw,38px); letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.preview-badge{display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border:1px solid #a8e5bd;border-radius:999px;background:#e5f9ec;color:#0f6f36;font-size:11px;font-weight:850;line-height:1;white-space:nowrap}
+.preview-badge[hidden]{display:none!important}
+.save-button,.download-button { min-width:74px; height:var(--editor-control-height,43px); border-radius:999px; font-size:16px; font-weight:800; cursor:pointer; }
+.save-button { background:#111; color:#fff; box-shadow:0 10px 22px rgba(0,0,0,.14); }
+.download-button { border:1px solid #cfcfcf; background:#fff; color:#111; }
+.save-button:hover,.save-button:focus-visible { transform:translateY(-1px) scale(1.03); box-shadow:0 14px 28px rgba(0,0,0,.18); outline:none; }
+.save-button:disabled,.modal-button:disabled,.play-button:disabled { cursor:wait; opacity:.72; }
+.save-button.is-busy,.modal-button.is-busy,.play-button.is-busy { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.button-spinner { box-sizing:border-box; width:15px; height:15px; display:inline-block; flex:0 0 15px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:button-spinner .72s linear infinite; }
+@keyframes button-spinner { to { transform:rotate(360deg); } }
+.download-button:hover,.download-button:focus-visible { border-color:#111; outline:none; }
+.header-meta-controls { grid-area:meta; min-width:0; display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:nowrap; }
+.tempo-box,.capo-box,.progress-box { display:inline-flex; align-items:center; gap:7px; padding:8px 10px; border:1px solid #d8d8d8; border-radius:999px; background:#fff; box-shadow:0 8px 20px rgba(0,0,0,.05); white-space:nowrap; }
+.tempo-box label,.capo-box label,.progress-label { font-size:13px; color:#555; user-select:none; }
+#tempoInput,#capoInput { width:72px; border:none; outline:none; text-align:center; font-size:18px; font-weight:750; color:#111; background:transparent; }
+#capoInput { width:48px; }
+.progress-box { border-radius:18px; min-width:280px; max-width:380px; }
+#playProgress { width:170px; accent-color:#111; }
+.play-button { width:var(--editor-command-width); min-width:var(--editor-command-width); height:var(--editor-control-height,43px); border:1px solid #cfcfcf; border-radius:999px; background:#fff; color:#111; font-size:var(--editor-command-font-size); font-weight:800; box-shadow:0 10px 22px rgba(0,0,0,.16); }
+.play-button.is-playing { background:#fff; color:#111; border-color:#169f48; }
+.mode-toggle-button { display:inline-flex; align-items:center; gap:10px; padding:0; border:0; background:transparent; color:#111; font-size:17px; font-weight:800; white-space:nowrap; cursor:pointer; }
+.mode-toggle-button:hover .mode-switch { filter:brightness(.96); }
+.mode-toggle-button:focus-visible { outline:none; }
+.mode-toggle-button:focus-visible .mode-switch { outline:2px solid var(--focus); outline-offset:2px; }
+.mode-switch { position:relative; --mode-travel:26px; width:calc(var(--editor-control-height) + var(--mode-travel)); height:var(--editor-control-height); flex:0 0 calc(var(--editor-control-height) + var(--mode-travel)); border-radius:999px; background:#c9ced6; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); transition:background .18s ease; }
+.mode-switch-thumb { position:absolute; top:4px; left:4px; width:calc(var(--editor-control-height) - 8px); height:calc(var(--editor-control-height) - 8px); border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.22); transition:transform .18s ease; }
+.mode-toggle-button.is-active .mode-switch { background:#22c55e; }
+.mode-toggle-button.is-active .mode-switch-thumb { transform:translateX(var(--mode-travel)); }
+.content.edit-view { --rhythm-height:0px; --system-height:var(--staff-height); }
+.content.score-view { --slot-size:16px; --small-slot-size:10px; --value-width:20px; --value-height:16px; --note-font-size:14px; --row-height:16px; --staff-height:calc(var(--row-height)*6); --rhythm-height:36px; --stem-end:27px; --system-height:calc(var(--staff-height) + var(--rhythm-height)); }
+.content.score-view #tabArea { min-width:0; }
+.content.score-view .tab-grid { grid-template-columns:repeat(var(--steps),minmax(0,1fr)); }
+.content.score-view .actions { display:none; }
+
+/* Two-line title mirrors the catalog identity: arrangement + author, song + artist. */
+.editor-title-lines{min-width:0;flex:1;overflow:hidden}
+.editor-title-primary,.editor-title-secondary{display:flex;align-items:baseline;gap:12px;min-width:0;overflow:hidden;white-space:nowrap}
+.editor-title-primary h1{flex:0 1 auto;min-width:0;font-size:clamp(21px,3.2cqw,38px);letter-spacing:0;line-height:1.13;overflow:hidden;text-overflow:ellipsis}
+.editor-title-primary #editorAuthor{font-size:clamp(12px,1.65cqw,20px);font-weight:650;color:#777;max-width:35%;overflow:hidden;text-overflow:ellipsis}
+.editor-title-secondary{margin-top:4px;font-size:clamp(13px,1.8cqw,19px);font-weight:600;line-height:1.28;color:#777}
+.editor-title-secondary span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.editor-title-secondary #editorArtist{flex:0 1 auto;max-width:40%}
+.editor-title-wrap{align-items:center;overflow:hidden;padding-inline-start:4px}
+.editor-header{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
+.editor-view .back-button,.editor-view .add-preview-button{width:var(--editor-control-height);min-width:var(--editor-control-height);height:var(--editor-control-height);min-height:var(--editor-control-height);flex-basis:var(--editor-control-height)}
+.header-actions{justify-self:end;min-width:0}
+.header-meta-controls{justify-content:flex-end;max-width:100%;flex-wrap:wrap}
+.header-meta-controls:not(:has(>button:not([hidden]))){display:none}
+.topbar:not(:has(.header-meta-controls>button:not([hidden]))){grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"back actions title"}
+@container (max-width: 600px){
+ .editor-header,.editor-command-bar{--editor-control-height:40px;--editor-command-width:58px;--editor-command-font-size:12px}
+ .editor-header{padding:8px;margin-top:6px;border-radius:14px}
+ .topbar{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"back actions title" "meta meta meta";gap:6px 9px}
+ .topbar:not(:has(.header-meta-controls>button:not([hidden]))){grid-template-areas:"back actions title"}
+ .topbar:not(:has(.header-meta-controls>button:not([hidden]))) .header-meta-controls{display:none}
+ .header-actions{gap:4px}
+ .header-left{gap:0}
+ .editor-title-primary,.editor-title-secondary{gap:7px}
+ .editor-title-primary h1{font-size:clamp(19px,4.4cqw,24px)}
+ .editor-title-primary #editorAuthor{font-size:12px}
+ .editor-title-secondary{font-size:14px;margin-top:2px}
+ .editor-view .save-button,.editor-view .download-button{min-width:38px;width:auto;padding:0 8px;font-size:12px}
+ .header-meta-controls{justify-content:flex-end;gap:5px}
+}
+@container (max-width: 400px){
+ .topbar{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"back actions actions" "title title title" "meta meta meta"}
+ .header-actions{justify-self:start}
+ .topbar:not(:has(.header-meta-controls>button:not([hidden]))){grid-template-areas:"back actions actions" "title title title"}
+}
+@container (max-width: 340px){
+ .editor-view .header-actions{gap:3px}
+ .editor-view .save-button,.editor-view .download-button{padding:0 5px;min-width:32px;font-size:11px}
+ .editor-title-primary h1{font-size:18px}
+ .editor-title-primary #editorAuthor{font-size:11px}
+ .editor-title-secondary{font-size:12px}
+}

@@ -1,0 +1,53 @@
+
+/* Shared responsive navigation chrome */
+.sidebar-collapse-toggle{flex:none;display:grid;place-content:center;gap:4px;width:30px;height:30px;padding:0;margin-left:auto;background:transparent;border:0;border-radius:7px;color:#bbb;cursor:pointer}
+.sidebar-collapse-toggle span{display:block;background:currentColor;width:17px;height:2px;border-radius:2px}
+.sidebar-collapse-toggle:hover,.sidebar-collapse-toggle:focus-visible{background:#303030;color:white}
+.brand-row{min-width:0;gap:8px}
+.brand-copy{min-width:0}
+.sidebar-song-subtitle{display:block;color:#9a9a9a;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;width:100%;text-align:left}
+.song-load-button{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.ogt-sidebar-collapsed{--sidebar-width:76px!important;--sidebar:76px!important}
+.ogt-sidebar-collapsed .sidebar .brand-copy,.ogt-sidebar-collapsed .sidebar .desktop-brand a>span,.ogt-sidebar-collapsed .sidebar .desktop-nav h2,.ogt-sidebar-collapsed .sidebar .desktop-nav a>span,.ogt-sidebar-collapsed .sidebar .nav-label,.ogt-sidebar-collapsed .sidebar .sidebar-head,.ogt-sidebar-collapsed .sidebar .song-list,.ogt-sidebar-collapsed .sidebar .sidebar-session,.ogt-sidebar-collapsed .sidebar a[href="./privacy.html"]{display:none!important}
+.ogt-sidebar-collapsed .sidebar .brand-row,.ogt-sidebar-collapsed .sidebar .desktop-brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0}
+.ogt-sidebar-collapsed .sidebar .sidebar-collapse-toggle{margin:0}
+.ogt-sidebar-collapsed .sidebar .primary-nav .nav-button,.ogt-sidebar-collapsed .sidebar .desktop-nav a{display:flex;align-items:center;justify-content:center;min-width:0;padding:0;gap:0;min-height:40px}
+.ogt-sidebar-collapsed .sidebar .desktop-nav{padding:0 0 10px;margin:0!important}
+.ogt-sidebar-collapsed #studioSidebar>*:not(.desktop-brand):not(.desktop-nav){display:none!important}
+
+
+.work-card-arrangement[hidden]{display:none!important}
+.sidebar-profile-button{flex:none}
+
+
+/* Align the website's navigation typography with the desktop navigation. */
+.sidebar .brand-mark{width:42px;height:42px;flex-basis:42px;border-radius:10px}
+.sidebar .brand-row{padding:4px 0 10px;gap:9px}
+.sidebar .brand-name{font-size:17px;font-weight:800;line-height:1.15}
+.sidebar .brand-subtitle{font-size:12px;color:#999;line-height:1.25}
+.shared-nav-heading{font-size:11px;font-weight:650;line-height:16px;letter-spacing:.06em;color:#888;margin:0 12px 4px}
+.ogt-sidebar-collapsed .shared-nav-heading{display:none}
+.sidebar .primary-nav .nav-button{position:relative;min-height:40px;font-size:14px;font-weight:650;border-radius:8px;color:#c5c5c5}
+.sidebar .primary-nav .nav-button.active{background:#20352a;color:#72e59e}
+.sidebar .primary-nav .nav-button.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:#1ed760}
+@media(max-width:480px){.sidebar .brand-name{font-size:15px}.sidebar .brand-mark{width:38px;height:38px;flex-basis:38px}}
+
+@media (min-width:601px) {
+  html{--ogt-expanded-sidebar:296px;--ogt-navigation-width:var(--ogt-expanded-sidebar)}
+  html.ogt-sidebar-collapsed{--ogt-navigation-width:76px}
+  html .app-shell{display:grid!important;grid-template-columns:var(--ogt-navigation-width) minmax(0,1fr)!important;transition:grid-template-columns .24s cubic-bezier(.22,.8,.24,1)}
+  html .app-shell>.sidebar{width:100%!important;min-width:0;max-width:100%;min-height:0;overflow:hidden;position:sticky!important;top:0;height:100dvh!important;max-height:none!important;transform:none!important;box-shadow:none!important}
+  html .app-shell>.mobile-menu-button,html .app-shell>.mobile-menu-backdrop,html #openTools,html #closeTools{display:none!important}
+  html .app-shell>.sidebar .desktop-brand,html .app-shell>.sidebar .brand-row{min-width:0;overflow:hidden}
+  html .app-shell>.sidebar .desktop-brand a{min-width:0;overflow:hidden}
+  html .app-shell>.editor-view{width:100%;max-width:100%;min-width:0}
+  html.ogt-sidebar-collapsed .app-shell>.sidebar{padding:12px 8px!important;gap:12px}
+}
+@media(min-width:601px) and (max-width:980px) {
+  html{--ogt-expanded-sidebar:248px}
+  html .app-shell>.sidebar{padding:16px 12px!important}
+  html.ogt-sidebar-collapsed .app-shell>.sidebar{padding:12px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html .app-shell{transition:none!important}
+}
