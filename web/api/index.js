@@ -1243,7 +1243,7 @@ async function clonePublicToTest(fileId, session) {
 }
 
 async function handleGoogleLibrary(req, res, action, session) {
-  const personal = new PersonalLibrary(session, cleanSongForWrite);
+  const personal = new PersonalLibrary(session, cleanSongForWrite, songFileName);
   const sharedOwnerFolder = session.isOwner === true && session.folderId === PUBLIC_FOLDER_ID;
   const reply = value => { json(res, 200, value); return true; };
   if (action === 'library' && req.method === 'GET') return reply({ songs: await personal.list() });
@@ -1373,7 +1373,7 @@ export default async function handler(req, res) {
         const session = requireSession(req, res);
         if (!session) return;
         if (session.provider !== 'google') return json(res, 403, { error: 'PERSONAL_FILE_FORBIDDEN' });
-        return json(res, 200, { song: await new PersonalLibrary(session, cleanSongForWrite).read(fileId) });
+        return json(res, 200, { song: await new PersonalLibrary(session, cleanSongForWrite, songFileName).read(fileId) });
       }
       const [entry, media] = await Promise.all([readManagedEntry(fileId), readArtistMedia()]);
       const session = currentSession(req);

@@ -35,7 +35,7 @@ export async function preparePersonalLibrary(identity,token){
  pendingFolders.set(sub,pending);return pending;
 }
 export class PersonalLibrary {
- constructor(session,clean){this.session=session;this.clean=clean;}
+ constructor(session,clean,filename){this.session=session;this.clean=clean;this.filename=filename;}
  token(){return googleAccessToken(this.session);}
  async file(id){
   const token=await this.token(), key=rawId(id);
@@ -59,11 +59,14 @@ export class PersonalLibrary {
  }
  async save(song,{link:patch,create=false}={}){
   const existing=!create&&song?._driveFileId?await this.file(song._driveFileId):null;
-  const oldLink=existing?parse(existing.file.description).link||{}:{};
+  const previous=existing?parse(existing.file.description):{};
+  const oldLink=previous.link||{};
   const link={...oldLink,...patch};
   const token=existing?.token||await this.token();
-  const persisted=this.clean({...song,author:this.session.displayName,updatedAt:Date.now()});
-  const filename=(String(persisted.arrangementName||persisted.name).replace(/[\\/:*?"<>|]/g,'_').slice(0,100)||'score')+'.json';
+  // New files always get a fresh arrangement identity; edits retain the stored identity.
+  const arrangementId=existing?(previous.song?.arrangementId||'arr-drive-'+existing.file.id):'arr-'+crypto.randomUUID();
+  const persisted=this.clean({...song,arrangementId,author:this.session.displayName,updatedAt:Date.now()});
+  const filename=this.filename(persisted);
   const info={name:filename,description:JSON.stringify({song:metadata(persisted),link}),...(existing?{}:{parents:[this.session.folderId],appProperties:{ogtScore:this.session.sub}})};
   const boundary='ogt_'+crypto.randomBytes(12).toString('hex');
   const body=['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(info),'--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(persisted),'--'+boundary+'--'].join('\r\n');
