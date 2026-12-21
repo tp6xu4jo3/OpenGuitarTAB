@@ -1,0 +1,26 @@
+<div class="desktop-brand">
+  <a href="/"><img src="{logo}" alt=""><span><strong>{brand}</strong><small>Guitar TAB Studio</small></span></a>
+  {close}
+</div>
+<nav class="desktop-nav" aria-label="主要導覽">
+  <section class="desktop-nav-group" aria-labelledby="desktopOnlineHeading">
+    <h2 id="desktopOnlineHeading">線上區</h2>
+    <a data-page="online" href="/online#/catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a5 5 0 0 1-.6-10A7 7 0 0 1 19 10a4.5 4.5 0 0 1-.5 9Z"/></svg><span>公共樂譜庫</span></a>
+    <a data-page="mine" href="/my-library"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2"/></svg><span>我的樂譜庫</span></a>
+  </section>
+  <section class="desktop-nav-group" aria-labelledby="desktopLocalHeading">
+    <h2 id="desktopLocalHeading">本地區</h2>
+    <a data-page="local" href="/#/catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>本地樂譜庫</span></a>
+    <a data-page="studio" href="/studio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16M8 5v8h2V5m4 0v8h2V5"/></svg><span>AI編譜</span></a>
+  </section>
+</nav>
+<a class="desktop-about" data-page="about" href="/about" title="關於、授權與隱私權"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>關於</span></a>
+<script>
+// 視窗版：線上區在另一個視窗，切換時不重新載入
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-page="online"],a[data-page="mine"]');
+  if (!link || !window.pywebview?.api?.switch_to) return;
+  event.preventDefault();
+  window.pywebview.api.switch_to('online', new URL(link.href).hash);
+}, true);
+</script>

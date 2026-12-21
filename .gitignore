@@ -9,3 +9,17 @@ test-data/
 *.ogtab
 *.exe
 *.tmp
+
+# Windows 電腦版：使用者資料、下載的 AI 環境與打包產物不上傳
+__pycache__/
+.venv/
+.ai-runtime/
+runtime/
+models/
+build/
+Library/
+曲譜庫/
+音源/
+settings.json
+*.log
+*.pianoproject

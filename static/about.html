@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OpenGuitarTAB · 關於</title>
+<link rel="icon" href="/static/ogt/OpenGuitarTABAI.ico">
+<link rel="stylesheet" href="/static/ogt/styles/shared-navigation.css">
+<link rel="stylesheet" href="/static/navigation.css">
+<link rel="stylesheet" href="/static/ogt/styles/about.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar" aria-label="主要導覽">
+<!-- desktop-navigation -->
+</aside>
+<main>
+  <header class="about-banner">
+    <img src="/static/about-banner.jpg" alt="OpenGuitarTAB / AI">
+  </header>
+  <section class="about-intro" id="aboutIntro"></section>
+  <div class="tabs" role="tablist" aria-label="關於">
+    <button role="tab" id="tabLicense" aria-controls="panelLicense" aria-selected="true">授權</button>
+    <button role="tab" id="tabPrivacy" aria-controls="panelPrivacy" aria-selected="false" tabindex="-1">隱私權</button>
+  </div>
+
+  <section role="tabpanel" id="panelLicense" aria-labelledby="tabLicense">
+    <p>OpenGuitarTAB 自有部分 © 2026 tp6xu4jo3，免費提供個人非商業使用與學術研究。<span id="ownLicense"></span><a href="https://github.com/tp6xu4jo3/OpenGuitarTAB" target="_blank" rel="noopener">GitHub ↗</a></p>
+    <p id="licenseIntro" class="muted"></p>
+    <div id="licenseSections"></div>
+    <div id="licenseNotes"></div>
+  </section>
+
+  <section role="tabpanel" id="panelPrivacy" aria-labelledby="tabPrivacy" class="privacy" hidden data-library="{library}">
+    <p class="muted">載入中…</p>
+  </section>
+</main>
+</div>
+
+<dialog id="viewer" aria-labelledby="viewerTitle">
+  <div class="viewer"><header><strong id="viewerTitle"></strong><button id="viewerClose" type="button">關閉</button></header><pre id="viewerText"></pre></div>
+</dialog>
+
+<script src="/static/licenses-data.js"></script>
+<script src="/static/ogt/src/about-page.js"></script>
+</body>
+</html>

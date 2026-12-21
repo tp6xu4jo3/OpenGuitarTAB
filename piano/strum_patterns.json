@@ -1,0 +1,168 @@
+{
+  "version": 3,
+  "fingerpicking": {
+    "T1hook1": [
+      {
+        "role": "bass",
+        "fingers": [
+          0
+        ]
+      },
+      {
+        "role": "index",
+        "fingers": [
+          1
+        ]
+      },
+      {
+        "role": "hook",
+        "fingers": [
+          2,
+          3
+        ]
+      },
+      {
+        "role": "index",
+        "fingers": [
+          1
+        ]
+      }
+    ]
+  },
+  "templates": [
+    {
+      "id": "quarter",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "subdivision": 8
+    },
+    {
+      "id": "flowing",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        4,
+        6,
+        10,
+        12,
+        14
+      ],
+      "subdivision": 8
+    },
+    {
+      "id": "offbeat",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        14
+      ],
+      "subdivision": 8
+    },
+    {
+      "id": "eighths",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "subdivision": 8
+    },
+    {
+      "id": "waltz",
+      "meter": "3/4",
+      "slots": 12,
+      "hits": [
+        0,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "compound",
+      "meter": "6/8",
+      "slots": 12,
+      "hits": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "short-compound",
+      "meter": "3/8",
+      "slots": 6,
+      "hits": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "id": "verse-space",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        6,
+        8,
+        14
+      ],
+      "subdivision": 8
+    },
+    {
+      "id": "chorus-sync",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        14,
+        15
+      ],
+      "subdivision": 16
+    },
+    {
+      "id": "light-sync",
+      "meter": "4/4",
+      "slots": 16,
+      "hits": [
+        0,
+        4,
+        7,
+        10,
+        12,
+        15
+      ],
+      "subdivision": 16
+    }
+  ]
+}

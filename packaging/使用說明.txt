@@ -1,0 +1,40 @@
+OpenGuitarTAB（Windows 64 位元）
+
+開啟
+- 雙擊「OpenGuitarTAB.exe」。程式在自己的視窗中執行，不需要瀏覽器，也不需要另外安裝 Python。
+- 需要 Windows 10／11 與 Microsoft Edge WebView2（Windows 11 已內建）。
+- 關閉視窗即結束程式，並清除本次轉譜的暫存檔；未另存的 AI 編譜內容會遺失，請先「另存專案」。
+- 已經開著時再雙擊，會切換到原本的視窗，不會開第二個。
+
+AI 轉譜的適用範圍
+- AI 轉譜只支援「鋼琴音源」：請匯入鋼琴獨奏的錄音，程式會轉成鋼琴譜再編配成吉他 TAB。人聲、吉他、鼓或樂團混音等其他音源無法正確轉譜。
+- 錄音越乾淨（單一鋼琴、無伴奏、少雜音）結果越好。
+
+AI 轉譜（第一次使用）
+- 進入「AI編譜」，按右上角「下載AI模組」。下載前會先列出每一項：
+  Python 3.13、PyTorch、轉譜套件、鋼琴轉譜模型、節拍模型、FFmpeg，
+  並標示「本機已有／可套用本機／需要下載」與下載大小。
+- 電腦上已裝好的 Python 3.13、PyTorch、轉譜套件與模型可以直接「套用本機」，不必重新下載
+  （PyTorch 若是 CPU 版，就只能用 CPU 轉譜）。
+- 有 NVIDIA 顯示卡時可選 GPU 加速版 PyTorch（約 2 GB），否則用 CPU 版（約 120 MB）。
+- 按「開始下載」後每一項都有進度條；下載期間請保持程式開啟，中斷後再按一次會從斷點繼續。
+- 轉譜時優先使用顯示卡；顯示卡記憶體不足或發生錯誤時自動改用 CPU。
+- 右上角狀態滑鼠停留可看到目前使用的裝置。
+
+檔案位置
+- 建議放在 C:\OpenGuitarTAB（整個資料夾一起放）。
+- 本地樂譜庫：程式資料夾裡的 Library（例如 C:\OpenGuitarTAB\Library），以「歌手\曲名\譜名.json」整理；
+  程式資料夾不能寫入時改用「文件\OpenGuitarTAB\Library」。刪除的曲譜會移到 Windows 資源回收筒。
+  若要使用其他資料夾，在 EXE 旁建立 settings.json：
+    { "library": "D:\\我的曲譜\\Library" }
+- AI 環境、模型與記錄檔：EXE 旁的 runtime 資料夾（若程式資料夾不能寫入，改放在 %LOCALAPPDATA%\OpenGuitarTAB）。
+- 更新程式時只要替換 EXE 與 _internal 資料夾，保留 runtime、Library 與 settings.json，就不用重新下載 AI，曲譜也不會動到。
+
+線上區
+- 「公共樂譜庫」「我的樂譜庫」直接在視窗中開啟 openguitartab.vercel.app，與網站完全相同；
+  登入、Google Drive 都由網站處理，本機不保存任何帳號金鑰。
+- 網站側欄的「本地區」可回到本地樂譜庫與 AI編譜。
+
+問題排查
+- 程式記錄：runtime\logs\app.log
+- AI 安裝記錄：runtime\ai-python\install.log

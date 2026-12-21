@@ -1,0 +1,18 @@
+function highestVoiceIds(notes){const result=new Set();for(const g of attackGroups(notes)){const high=Math.max(...g.map(n=>n.pitch));for(const n of g)if(n.pitch===high)result.add(n.id);}return result;}
+function attackGroups(notes){const cells=new Map();for(const n of notes.filter(n=>n.enabled!==false&&!n.deleted).sort((a,b)=>a.score_start-b.score_start||a.pitch-b.pitch||(String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0))){const cell=Math.floor(n.score_start*8+.5+1e-8);if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(n);}return [...cells.values()];}
+function resolveRoles(notes,overrides={}){const highest=highestVoiceIds(notes);for(const g of attackGroups(notes)){g.sort((a,b)=>a.pitch-b.pitch||(String(a.id)<String(b.id)?-1:1));const winners={};for(const [role,fallback] of [['melody',g.some(n=>Object.hasOwn(n,'auto_role'))?g.find(n=>n.auto_role==='melody'):g.at(-1)],['bass',g.some(n=>Object.hasOwn(n,'auto_role'))?g.find(n=>n.auto_role==='bass'&&n.pitch<63):g[0]?.pitch<60?g[0]:null]]){const explicit=g.filter(n=>overrides[n.id]===role);winners[role]=explicit.length?(role==='melody'?explicit.at(-1):explicit[0]):fallback&&!Object.hasOwn(overrides,fallback.id)&&(role!=='melody'||highest.has(fallback.id))?fallback:null;}for(const n of g)n.role=overrides[n.id]??Object.entries(winners).find(([,winner])=>winner===n)?.[0]??'accompaniment';}return notes;}
+function applyRoleEdit(notes,ids,role,overrides){const selected=new Set(ids);for(const g of attackGroups(notes)){g.sort((a,b)=>a.pitch-b.pitch||(String(a.id)<String(b.id)?-1:1));const choices=g.filter(n=>selected.has(n.id));if(!choices.length)continue;if(role==='accompaniment'){for(const n of choices)overrides[n.id]=role;continue;}const winner=role==='melody'?choices.at(-1):choices[0];for(const n of g)if(n!==winner&&(n.role===role||overrides[n.id]===role))overrides[n.id]='accompaniment';overrides[winner.id]=role;}return resolveRoles(notes,overrides);}
+function melodyLinks(notes){const melodies=notes.filter(n=>n.role==='melody'),links={};for(const n of notes){if(n.role==='melody'||!melodies.length)continue;const m=melodies.reduce((a,b)=>Math.abs(a.onset-n.onset)<=Math.abs(b.onset-n.onset)?a:b);if(Math.abs(m.onset-n.onset)<=.06)links[n.id]=m.id;}return links;}
+function followMovements(notes,moves,edits,enabled,fixed){
+ if(!enabled)return [];const byId=new Map(notes.map(n=>[n.id,n])),changes=[],moving=new Set(moves.map(m=>m.id)),links=melodyLinks(notes);
+ const anchors=moves.filter(m=>byId.get(m.id)?.role==='melody'&&Number.isFinite(m.before_start)),uniform=anchors.length>=2&&anchors.every(m=>Math.abs(m.delta-anchors[0].delta)<1e-8);
+ for(const n of notes){if(moving.has(n.id)||n.role==='melody')continue;const linked=edits[n.id]?.follow_melody_id??links[n.id],move=moves.find(m=>m.id===linked&&byId.get(m.id)?.role==='melody');
+  let actualMove=move,actualLink=linked;
+  if(!actualMove&&uniform&&n.score_start>=Math.min(...anchors.map(m=>m.before_start))&&n.score_start<Math.max(...anchors.map(m=>m.before_end??m.before_start+.125))){actualMove=anchors.reduce((a,b)=>Math.abs(a.before_start-n.score_start)<=Math.abs(b.before_start-n.score_start)?a:b);actualLink=actualMove.id;}
+  if(!actualMove||Math.abs(actualMove.delta)<1e-8||edits[n.id]&&!edits[n.id].follow_melody_id)continue;
+  const end=n.original_score_end??n.score_end;if(n.score_start+actualMove.delta<0||end+actualMove.delta>3010)continue;
+  changes.push({id:n.id,delta:actualMove.delta,follow_melody_id:actualLink});
+ }
+ return changes;
+}
+if(typeof module!=='undefined')module.exports={highestVoiceIds,attackGroups,resolveRoles,applyRoleEdit,melodyLinks,followMovements};

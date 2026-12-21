@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <link rel="icon" href="/OpenGuitarTABicon.ico" />
+  <title>OpenGuitarTAB</title>
+  <meta name="ogt-audio-alternate" content="opus">
+  <link rel="stylesheet" href="/static/ogt/styles/main.css" />
+  <link rel="stylesheet" href="/static/ogt/local.css" />
+  <link rel="stylesheet" href="/static/navigation.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="開啟導覽選單" aria-controls="sidebar" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <aside class="sidebar" id="sidebar" aria-label="主要導覽">
+      <!-- desktop-navigation -->
+      <button id="libraryNavButton" hidden></button>
+      <div class="sidebar-head"><div class="sidebar-title">我的曲譜</div><button class="new-song-button" id="newSongButton" type="button" aria-label="新增曲譜">+</button></div>
+      <div class="song-list" id="songList"></div>
+      <div class="sidebar-session" id="sidebarSession"></div>
+    </aside>
+    <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" hidden></div>
+
+    <section class="page-view catalog-view" id="catalogView" aria-label="本地樂譜庫">
+      <div class="catalog-hero">
+        <div class="catalog-hero-copy"><h1>本地樂譜庫</h1><div class="local-actions"><button class="primary-action" id="localNewSongButton" type="button">＋ 新增曲譜</button></div></div>
+        <label class="catalog-search"><span>⌕</span><input id="catalogSearchInput" type="search" placeholder="搜尋曲名、譜名、藝人或作者" autocomplete="off" /></label>
+      </div>
+      <span class="catalog-count" id="catalogCount"></span>
+      <div class="song-card-grid" id="catalogGrid"></div>
+    </section>
+
+    <section class="page-view library-view" id="libraryView" hidden aria-label="我的樂譜庫">
+      <div class="library-hero">
+        <div class="library-hero-copy"><h1>我的樂譜庫</h1><p id="libraryStorageHint">登入後從Google Drive載入你的曲譜。</p></div>
+        <div class="library-hero-controls">
+          <label class="catalog-search library-search"><span>⌕</span><input id="librarySearchInput" type="search" placeholder="搜尋曲名、譜名、藝人或作者" autocomplete="off" /></label>
+          <button class="primary-action" id="libraryNewSongButton" type="button">＋ 新增曲譜</button>
+        </div>
+      </div>
+      <div class="song-card-grid" id="libraryGrid"></div>
+    </section>
+
+    <div class="content edit-view page-view editor-view" id="editorView" hidden>
+      <header class="editor-header">
+        <div class="topbar">
+          <div class="header-left">
+            <button class="back-button" id="editorBackButton" type="button" aria-label="返回">←</button>
+            
+          </div>
+          <div class="header-actions">
+              <button class="save-button" id="saveSongButton" type="button">儲存</button>
+              <button class="download-button" id="downloadSongButton" type="button" title="上傳到線上「我的樂譜庫」（需在線上區登入）">上傳</button>
+              <button class="add-preview-button" id="addPreviewSongButton" type="button" hidden aria-label="加入曲譜櫃" data-tooltip="加入曲譜櫃">+</button>
+            </div>
+          <div class="editor-title-wrap"><div class="editor-title-lines"><div class="editor-title-primary"><h1 id="editorTitle">吉他 TAB 譜製作器</h1><span id="editorAuthor" hidden></span></div><div class="editor-title-secondary"><span id="editorSongName" hidden></span><span id="editorArtist" hidden></span></div></div><span class="preview-badge" id="previewBadge" hidden>預覽</span></div>
+          <div class="header-meta-controls" aria-label="看譜模式">
+            <button class="mode-toggle-button" id="rhythmToggleButton" type="button" aria-pressed="false" aria-label="看譜模式已關閉，開啟看譜模式">
+              <span class="mode-toggle-label">看譜模式</span>
+              <span class="mode-switch" aria-hidden="true"><span class="mode-switch-thumb"></span></span>
+            </button>
+          </div>
+          <template id="meterBadge"></template>
+        </div>
+      </header>
+      <main><div class="editor-command-bar">
+          <div class="play-panel" aria-label="播放控制">
+
+            <div class="progress-box"><div class="tempo-capo-pill">
+            <div class="tempo-box"><label for="tempoInput">BPM</label><input id="tempoInput" type="number" min="30" max="300" step="1" value="120" inputmode="numeric" aria-label="播放速度 BPM" /></div>
+            <div class="capo-box"><label for="capoInput">變調夾</label><input id="capoInput" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="變調夾品數" /></div></div><input id="playProgress" type="range" min="0" value="0" aria-label="播放進度" /></div>
+            <button class="play-button" id="playButton" type="button" aria-label="播放 TAB 譜">播放</button>
+          </div>
+        </div><section class="sheet" aria-label="吉他 TAB 編輯區"><div id="tabArea"></div><div class="actions"><button class="row-button remove-row" id="removeRow" type="button" aria-label="刪除最下面一列">−</button><button class="row-button add-row" id="addRow" type="button" aria-label="新增一列">+</button></div></section></main>
+    </div>
+  </div>
+
+  <div class="drive-loading-screen" id="driveLoadingScreen" hidden aria-hidden="true">
+    <div class="drive-loading-content" role="status" aria-live="polite" aria-atomic="true">
+      <span class="drive-loading-spinner" aria-hidden="true"></span>
+      <strong id="driveLoadingLabel">正在同步Google Drive…</strong>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop auth-modal-backdrop" id="loginModal" aria-hidden="true">
+    <div class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <h2 id="loginModalTitle">登入OpenGuitarTAB</h2>
+      <p class="login-description">登入後才能使用我的樂譜庫。</p>
+      <form id="loginForm" class="login-form">
+        <label>帳號<input id="loginUsername" type="text" autocomplete="username" required /></label>
+        <label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required /></label>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button class="login-submit-button" type="submit">登入</button>
+      </form>
+      <div class="google-login-section" id="googleLoginSection" hidden>
+        <div class="login-separator"><span>或</span></div>
+        <button class="google-login-button" id="googleLoginButton" type="button"><span aria-hidden="true">G</span> 使用Google登入</button>
+      </div>
+      <button class="login-cancel-button" id="loginCancel" type="button">取消</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="renameModal" aria-hidden="true"><div class="rename-dialog" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle"><h2 id="renameModalTitle">重新命名譜名</h2><label class="publish-field" for="renameInput">譜名</label><input class="rename-input" id="renameInput" type="text" maxlength="60" autocomplete="off" /><div class="rename-actions"><button class="modal-button cancel" id="renameCancel" type="button">取消</button><button class="modal-button confirm" id="renameConfirm" type="button">確定</button></div></div></div>
+
+  <div class="modal-backdrop" id="publishModal" aria-hidden="true">
+    <div class="rename-dialog publish-dialog" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+      <h2 id="publishModalTitle">儲存曲譜</h2>
+      <p class="publish-description">譜面與曲目資訊一起存入本機樂譜庫；改了藝人、曲名或譜名，檔案會自動搬到「藝人\曲名\譜名.json」。</p>
+      <div class="publish-identity-group"><label class="publish-field" for="publishNameInput">曲名</label>
+      <input class="rename-input" id="publishNameInput" type="text" maxlength="80" autocomplete="off" required /><label class="publish-field" for="publishArtistInput">藝人</label>
+      <input class="rename-input" id="publishArtistInput" type="text" maxlength="80" autocomplete="off" required /></div><div class="publish-identity-group"><label class="publish-field" for="publishArrangementNameInput">譜名</label>
+      <input class="rename-input" id="publishArrangementNameInput" type="text" maxlength="80" autocomplete="off" required /><label class="publish-field" for="publishSourceInput">作者</label>
+      <input class="rename-input" id="publishSourceInput" type="text" maxlength="120" autocomplete="off" placeholder="作者顯示名稱" /></div><div class="publish-field publish-extra-label">類型</div>
+      <div id="publishPlayStyleToggle" class="publish-style-toggle" role="radiogroup" aria-label="曲譜類型" data-value="fingerstyle">
+        <button type="button" class="publish-style-option" data-value="fingerstyle" role="radio" aria-checked="true">指彈</button>
+        <button type="button" class="publish-style-option" data-value="chord" role="radio" aria-checked="false">和弦</button>
+      </div>
+      <div class="publish-field publish-difficulty-label">難度 <span id="publishDifficultyValue" class="publish-difficulty-value">5</span></div>
+      <input id="publishDifficultyInput" class="publish-difficulty-range" type="range" min="1" max="10" step="1" value="5" aria-label="難度 1 到 10" />
+      <p class="publish-uploader" hidden>上傳者：<strong id="publishUploader"></strong></p>
+      <p class="publish-error" id="publishError" role="alert"></p>
+      <div class="rename-actions save-dialog-actions"><button class="modal-button cancel" id="publishDownload" type="button" title="另存一份 JSON 檔（例如分享給別人）">下載</button><button class="modal-button cancel" id="publishCancel" type="button">取消</button><button class="modal-button confirm" id="publishConfirm" type="button">儲存</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newSongModal" aria-hidden="true">
+    <div class="rename-dialog new-song-dialog" role="dialog" aria-modal="true" aria-labelledby="newSongModalTitle">
+      <h2 id="newSongModalTitle">新增曲譜</h2>
+      <div class="new-song-identity" id="blankSongIdentity" hidden>
+        <label class="publish-field" for="newSongNameInput">曲名</label>
+        <input class="rename-input" id="newSongNameInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：晴る" required />
+        <label class="publish-field" for="newSongArtistInput">藝人</label>
+        <input class="rename-input" id="newSongArtistInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：ヨルシカ（可留空）" />
+        <label class="publish-field" for="newSongArrangementNameInput">譜名</label>
+        <input class="rename-input" id="newSongArrangementNameInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：晴る 指彈版" required />
+        <p class="new-song-name-note">新曲譜會存到 {libraryRoot}/藝人/曲名/譜名.json（未填藝人時放在「未知歌手」）；之後按「儲存」修改名稱時會自動搬到對應資料夾。</p>
+      </div>
+      <div class="new-song-choice-grid">
+        <button class="new-song-choice" id="blankSongChoice" type="button"><strong>空白曲譜</strong><span>建立新的TAB</span></button>
+        <button class="new-song-choice" id="uploadJsonButton" type="button"><strong>上傳</strong><span>匯入JSON曲譜</span></button>
+      </div>
+      <div class="blank-song-options" id="blankSongOptions" hidden>
+        <p class="delete-message">選擇每小節拍數</p>
+        <div class="meter-choice" role="group" aria-label="每小節拍數"><button class="meter-choice-button" id="newSongThreeBeats" type="button">3 拍</button><button class="meter-choice-button" id="newSongFourBeats" type="button">4 拍</button></div>
+      </div>
+      <input id="uploadJsonInput" type="file" accept="application/json,.json" hidden />
+      <div class="rename-actions"><button class="modal-button cancel" id="newSongCancel" type="button">取消</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteModal" aria-hidden="true"><div class="rename-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle"><h2 id="deleteModalTitle">刪除曲譜</h2><p class="delete-message">確定要刪除 <span class="delete-song-name" id="deleteSongName"></span> 嗎？</p><p class="delete-message">檔案會移到 Windows 資源回收筒，需要時可以從那裡還原。</p><div class="rename-actions"><button class="modal-button cancel" id="deleteCancel" type="button">取消</button><button class="modal-button danger" id="deleteConfirm" type="button">刪除</button></div></div></div>
+  <div class="local-drop-hint" id="localDropHint" hidden><strong>放開以匯入 JSON 到樂譜庫</strong></div>
+  <script src="/static/presence.js"></script>
+  <script type="module" src="/static/ogt/desktop.js"></script>
+</body>
+</html>

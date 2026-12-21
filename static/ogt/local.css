@@ -1,0 +1,28 @@
+/* 本機版：隱藏帳號／雲端相關介面，加入首頁按鈕與拖放提示。 */
+#addPreviewSongButton,
+#libraryNavButton,
+.sidebar-head,
+#songList,
+#sidebarSession { display: none !important; }
+a.nav-button { text-decoration: none; color: inherit; }
+.brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+.local-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+.local-actions .primary-action { margin-top: 0; }
+.local-drop-hint {
+  position: fixed; inset: 12px; z-index: 1000; display: grid; place-items: center;
+  border: 3px dashed #1ed760; border-radius: 18px; background: rgba(0, 0, 0, .78);
+  pointer-events: none; font-size: 22px; color: #fff;
+}
+.local-drop-hint[hidden] { display: none; }
+.work-card-projects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.work-card-project {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 6px 11px 6px 9px;
+  border-radius: 999px; background: rgba(30, 215, 96, .14); color: #1ed760; font-size: 12px; font-weight: 700;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.work-card-project::before {
+  content: ''; width: 12px; height: 12px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 6.5h6l2 2h9v10h-17Z' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 6.5h6l2 2h9v10h-17Z' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.work-card-project:hover { background: rgba(30, 215, 96, .26); }
