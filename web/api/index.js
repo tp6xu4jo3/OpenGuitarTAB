@@ -1310,6 +1310,92 @@ async function clonePublicToTest(fileId, session) {
   });
 }
 
+// Personal links are saved in Drive descriptions, not trusted ACL records. A stale
+// link may be replaced, but must never grant ownership of another public file.
+export async function resolveOwnedPublicLink(fileId, username, {
+  readPermission = readPermissionRecord,
+  readFile = fileMetadata,
+  readSong = readDriveJson,
+  publicFolderId = PUBLIC_FOLDER_ID
+} = {}) {
+  if (!fileId) return null;
+  if (!/^[A-Za-z0-9_-]+$/.test(fileId)) throw new Error('PUBLIC_LINK_FORBIDDEN');
+  const permission = await readPermission(fileId);
+  if (permission && permission.owner !== username) throw new Error('PUBLIC_LINK_FORBIDDEN');
+
+  let file;
+  try {
+    file = await readFile(fileId);
+  } catch (error) {
+    if (String(error?.message || error).split(':')[0] === 'DRIVE_GET_404') return null;
+    throw error;
+  }
+  if (file.trashed) return null;
+  if (file.id !== fileId || file.mimeType !== 'application/json'
+      || !file.parents?.includes(publicFolderId) || RESERVED_JSON_NAMES.has(file.name)) {
+    throw new Error('PUBLIC_LINK_FORBIDDEN');
+  }
+  // No authoritative sidecar: do not modify an unregistered public file on the
+  // basis of a user-editable description. A separate, verified copy is safe.
+  if (!permission) return null;
+  const song = authoritativeSong(await readSong(fileId), file, permission);
+  return { file, folderId: publicFolderId, song };
+}
+
+export async function publishPersonalSong({ personal, input, id, owned, session, sharedOwnerFolder }, {
+  resolveLink = resolveOwnedPublicLink,
+  assertFile = assertManagedFile,
+  readPermission = readPermissionRecord,
+  writePermission = writePermissionRecord,
+  createPublic = createSongFile,
+  updatePublic = updateSongFile,
+  ensureMedia = ensureArtistMediaEntry,
+  publicFolderId = PUBLIC_FOLDER_ID
+} = {}) {
+  for (const key of ['name','arrangementName','artist']) {
+    if (!String(input?.[key] || '').trim()) throw new Error(key.toUpperCase()+'_REQUIRED');
+  }
+  // The handler obtained owned via personal.read(id), which verifies the Google
+  // account, parent folder and appProperties. Bind the input to that exact file.
+  if (!isPersonalId(id) || owned?._driveFileId !== id || songOwner(owned) !== session.username
+      || (input._driveFileId && input._driveFileId !== id)) throw new Error('PERSONAL_FILE_FORBIDDEN');
+  const link = owned._opentab || {};
+  const raw = id.slice(9);
+  const publishedAt = link.publishedAt || Date.now();
+  const permission = { owner:session.username, public:true, uploadedBy:session.username, updatedBy:session.username, publishedAt };
+
+  if (sharedOwnerFolder) {
+    // Admin's private and public score are the SAME file. A missing sidecar
+    // should not prevent registration of an already authenticated personal file.
+    if (!session.isOwner || session.folderId !== publicFolderId) throw new Error('PUBLIC_LINK_FORBIDDEN');
+    if (link.publicFileId && link.publicFileId !== raw) {
+      // Never overwrite a different, still valid public link.
+      if (await resolveLink(link.publicFileId, session.username)) throw new Error('PUBLIC_LINK_FORBIDDEN');
+    }
+    const { file, folderId } = await assertFile(raw);
+    if (file.id !== raw || folderId !== publicFolderId) throw new Error('PUBLIC_LINK_FORBIDDEN');
+    const existingPermission = await readPermission(raw);
+    if (existingPermission && existingPermission.owner !== session.username) throw new Error('PUBLIC_LINK_FORBIDDEN');
+
+    const privateSong = await personal.save({ ...input, _driveFileId:id });
+    if (privateSong.artist) await ensureMedia(privateSong.artist, privateSong.album);
+    await writePermission(raw, permission);
+    const updated = await personal.save(privateSong, { link:{ public:true, publicFileId:raw, publishedAt } });
+    return { song:{ ...updated, _driveFileId:raw }, privateSong:updated };
+  }
+
+  // Ordinary user: only update a public file with an authoritative, matching
+  // owner. Missing and deleted links get a new copy, not a permission takeover.
+  const entry = await resolveLink(link.publicFileId, session.username);
+  const privateSong = await personal.save({ ...input, _driveFileId:id });
+  const publicSong = entry
+    ? await updatePublic(entry.file.id, privateSong, permission, entry.song)
+    : await createPublic(publicFolderId, privateSong, permission);
+  if (entry) await writePermission(entry.file.id, permission);
+  const updated = await personal.save(privateSong, { link:{ public:true, publicFileId:publicSong._driveFileId, publishedAt } });
+  return { song:publicSong, privateSong:updated };
+}
+
 async function handleGoogleLibrary(req, res, action, session) {
   const personal = new PersonalLibrary(session, cleanSongForWrite, songFileName);
   const sharedOwnerFolder = session.isOwner === true && session.folderId === PUBLIC_FOLDER_ID;
@@ -1324,15 +1410,22 @@ async function handleGoogleLibrary(req, res, action, session) {
   // Legacy central operations still require their existing ACLs.
   req.body = body;
   let id = String(body.fileId || body.song?._driveFileId || '');
-  // Public catalog carries the raw Drive ID. Resolve the owner's own shared scores
-  // back through the personal library so their local metadata stays synchronized.
+  // Public catalog carries the raw Drive ID. Use the Google-authenticated
+  // personal-file ownership check instead of requiring a sidecar that may be missing.
   if (sharedOwnerFolder && id && !isPersonalId(id) && ['save','rename','delete','visibility','hide','publish'].includes(action)) {
-    const entry = await readManagedEntry(id);
-    if (songOwner(entry.song) === session.username) {
+    let verifiedPersonal = false;
+    try {
+      await personal.file('personal:' + id);
+      verifiedPersonal = true;
+    } catch (error) {
+      if (!['PERSONAL_FILE_FORBIDDEN','PERSONAL_FILE_NOT_AVAILABLE','PERSONAL_DRIVE_403'].includes(error?.message)) throw error;
+    }
+    if (verifiedPersonal) {
       id = 'personal:' + id;
       if (body.song) body.song = { ...body.song, _driveFileId:id };
       if (body.fileId) body.fileId = id;
     }
+    // Other users' public files still follow the original, authoritative ACL path.
   }
   if (action === 'profile') {
     if (body.avatar !== undefined) validateProfileAvatar(body.avatar);
@@ -1374,28 +1467,9 @@ async function handleGoogleLibrary(req, res, action, session) {
     return reply({ song: await enrich(await personal.save(owned, { link:{ public:visible } })) });
   }
   if (action === 'publish') {
-    const input = body.song;
-    for (const key of ['name','arrangementName','artist']) {
-      if (!String(input?.[key] || '').trim()) throw new Error(key.toUpperCase()+'_REQUIRED');
-    }
-    const privateSong = await personal.save(input);
-    const entry = await linkedPublic();
-    const publishedAt = link.publishedAt || Date.now();
-    const permission = { owner:session.username, public:true, uploadedBy:session.username, updatedBy:session.username, publishedAt };
-    if (sharedOwnerFolder) {
-      const raw = id.slice(9);
-      if (entry && entry.file.id !== raw) throw new Error('PUBLIC_LINK_FORBIDDEN');
-      if (privateSong.artist) await ensureArtistMediaEntry(privateSong.artist, privateSong.album);
-      await writePermissionRecord(raw, permission);
-      const updated = await personal.save(privateSong, { link:{ public:true, publicFileId:raw, publishedAt } });
-      return reply({ song:{ ...await enrich(updated), _driveFileId:raw }, privateSong:await enrich(updated) });
-    }
-    const publicSong = entry
-      ? await updateSongFile(entry.file.id, privateSong, permission, entry.song)
-      : await createSongFile(PUBLIC_FOLDER_ID, privateSong, permission);
-    if (entry) await writePermissionRecord(entry.file.id, permission);
-    const updated = await personal.save(privateSong, { link:{ public:true, publicFileId:publicSong._driveFileId, publishedAt } });
-    return reply({ song:await enrich(publicSong), privateSong:await enrich(updated) });
+    const result = await publishPersonalSong({ personal, input:body.song, id, owned, session, sharedOwnerFolder });
+    const [song, privateSong] = await Promise.all([enrich(result.song), enrich(result.privateSong)]);
+    return reply({ song, privateSong });
   }
   return false;
 }
