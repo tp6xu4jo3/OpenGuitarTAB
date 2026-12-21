@@ -1,6 +1,6 @@
 <p align="center"><img src="web/assets/about-banner.jpg" width="100%" alt="OpenGuitarTAB"></p>
 
-<p align="center">編輯吉他TAB譜、整理自己的曲庫，也能把鋼琴獨奏錄音轉成吉他譜。</p>
+<p align="center">一個讓每個人都能免費找譜、編譜、分享吉他TAB譜的平台。</p>
 
 <p align="center">
 <a href="https://openguitartab.vercel.app/">開啟網站</a>　·　
@@ -9,9 +9,11 @@
 
 ## 關於OpenGuitarTAB
 
-OpenGuitarTAB提供網站版與Windows電腦版。兩者都能瀏覽公共樂譜庫、編輯曲譜及管理線上收藏。電腦版另有本地樂譜庫和OpenGuitarTAB AI編譜功能。
+我們希望每個想彈吉他的人，都能免費找到適合自己的譜，也能把自己的彈法分享給下一位想學這首歌的人。
 
-本專案以**學術研究**為目的，探索AI音樂轉譜與吉他編配。可免費使用，限個人非商業使用與學術研究。請只匯入、轉譜或分享已取得授權的內容。
+在OpenGuitarTAB，你可以從空白譜開始創作，把自己編寫的TAB譜上傳到「公共樂譜庫」，讓其他人試聽、收藏和練習。你也可以把別人分享的譜存進「我的樂譜庫」，再依自己的程度和習慣調整節奏與指法，保留適合自己的版本。
+
+網站版和Windows電腦版都能編輯與分享曲譜。電腦版另提供本地樂譜庫和**OpenGuitarTAB AI**，讓你用AI輔助創作吉他TAB譜。目前AI編譜**僅支援鋼琴獨奏音源**，你可以從一段鋼琴錄音開始，讓AI辨識音符、編配成吉他TAB譜，再邊聽邊修改。
 
 ## 編輯與播放
 
@@ -29,13 +31,15 @@ OpenGuitarTAB提供網站版與Windows電腦版。兩者都能瀏覽公共樂譜
 
 曲譜依「藝人 → 曲名 → 譜名」分層存成JSON檔。備份時可複製整個 `Library` 資料夾。從本地曲庫刪除的曲譜會移到Windows資源回收筒。
 
-## AI編譜（Windows）
+## OpenGuitarTAB AI編譜（Windows）
 
 1. 開啟「AI編譜」，首次使用先按「下載AI模組」。程式會列出可沿用的本機元件及需要下載的項目。
 2. 匯入**鋼琴獨奏錄音**。程式先辨識鋼琴音符，再編配成吉他TAB譜。請選用清晰、沒有其他樂器或人聲的錄音。
 3. 試聽結果，檢查旋律、節奏與指法。想下次接著修改，請在關閉視窗前按「另存專案」，暫存內容會在關閉時清除。
 
 ## 授權與隱私權
+
+本專案也用於研究AI音樂轉譜與吉他編配。OpenGuitarTAB可免費使用，限個人非商業使用與學術研究。請只匯入、轉譜或分享自己創作或已取得相應授權的內容。
 
 請參閱[授權條款與第三方元件](https://openguitartab.vercel.app/about.html#license)及[隱私權政策](https://openguitartab.vercel.app/privacy.html)。電腦版的授權全文隨程式附上，可從左下角「關於」查看。
 
