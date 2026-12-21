@@ -1,4 +1,5 @@
 import { aggregateCatalogWorks } from './work-model.js';
+import { attachVineCover } from './vine-cover.js';
 
 function normalizeText(value) {
   return String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -454,17 +455,24 @@ export class SongBrowser {
     const art = createElement('div', `song-card-art${extraClass ? ` ${extraClass}` : ''}`);
     const fallback = createElement('span', 'song-card-art-fallback', (work.name || 'TAB').trim().slice(0, 2).toUpperCase());
     art.appendChild(fallback);
-    if (work.cover) {
+    const createImage = src => {
       const image = document.createElement('img');
       image.className = 'song-card-art-image';
-      image.src = work.cover;
+      image.src = src;
       image.alt = work.album ? `${work.album} 封面` : `${work.name || '曲譜'} 封面`;
       image.loading = 'lazy';
       image.decoding = 'async';
       image.referrerPolicy = 'no-referrer';
       image.addEventListener('load', () => art.classList.add('has-image'));
-      image.addEventListener('error', () => image.remove());
+      return image;
+    };
+    if (work.cover) {
+      const image = createImage(work.cover);
+      // 封面網址失效時改用程式畫的藤蔓圖
+      image.addEventListener('error', () => { image.remove(); attachVineCover(art, work, createImage); });
       art.appendChild(image);
+    } else {
+      attachVineCover(art, work, createImage);
     }
     return art;
   }
