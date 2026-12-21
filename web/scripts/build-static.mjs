@@ -48,6 +48,7 @@ await mkdir(outputDir, { recursive: true });
 await Promise.all([
   cp(path.join(projectRoot, 'index.html'), path.join(outputDir, 'index.html')),
   cp(path.join(projectRoot, 'privacy.html'), path.join(outputDir, 'privacy.html')),
+  cp(path.join(projectRoot, 'about.html'), path.join(outputDir, 'about.html')),
   cp(path.join(projectRoot, 'src'), path.join(outputDir, 'src'), { recursive: true }),
   cp(path.join(projectRoot, 'assets'), path.join(outputDir, 'assets'), { recursive: true })
 ]);
@@ -59,6 +60,7 @@ await writeFile(
 );
 
 await mkdir(outputStylesDir, { recursive: true });
+await Promise.all(['about.css', 'sidebar.css', 'shared-navigation.css'].map(name => cp(path.join(stylesDir, name), path.join(outputStylesDir, name))));
 const bundledCss = await bundleLocalCss(path.join(stylesDir, 'main.css'));
 await writeFile(path.join(outputStylesDir, 'main.css'), bundledCss, 'utf8');
 

@@ -1,0 +1,41 @@
+:root{--sidebar:224px;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#f2f2f2;font:14px/1.7 system-ui,"Microsoft JhengHei",sans-serif}
+a{color:#9ec5ff}
+.app-shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:#151515;overflow:auto}
+main{padding:40px clamp(20px,5vw,64px) 64px;min-width:0}
+.sidebar .primary-nav a{text-decoration:none}
+.sidebar .primary-nav a:focus-visible,.sidebar .about-link:focus-visible{outline:2px solid #1ed760;outline-offset:-2px}
+.about-banner{position:relative;max-width:1100px;margin:0 0 22px;border-radius:16px;overflow:hidden;container-type:inline-size;box-shadow:0 10px 40px #0006}
+.about-banner img{display:block;width:100%;height:auto}
+.about-intro{max-width:1100px;margin-bottom:8px}.about-intro h2{margin-top:0}
+.tabs{display:flex;gap:6px;border-bottom:1px solid #ffffff17;margin-bottom:22px;max-width:1100px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#aaa;padding:10px 16px;font:650 14px system-ui,"Microsoft JhengHei",sans-serif;cursor:pointer}
+.tabs button[aria-selected="true"]{color:#fff;border-color:#1ed760}
+.tabs button:focus-visible{outline:2px solid #1ed760;outline-offset:-2px}
+section[role="tabpanel"]{max-width:1100px}
+h2{font-size:17px;margin:30px 0 10px}
+h3{font-size:15px;margin:26px 0 8px;color:#ddd}
+p,li{color:#cfcfcf}
+.muted{color:#999}
+.table-wrap{overflow-x:auto;border:1px solid #ffffff14;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid #ffffff0f}
+th{background:#171717;color:#aaa;font-weight:650;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td:first-child{color:#eee;min-width:220px}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.files button,.files a{background:#ffffff0d;border:1px solid #ffffff17;color:#cfe3ff;border-radius:6px;padding:2px 8px;font:12px system-ui,"Microsoft JhengHei",sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.files button:hover,.files a:hover{background:#ffffff1c}
+dialog{width:min(920px,calc(100vw - 40px));height:min(80vh,900px);padding:0;border:1px solid #ffffff22;border-radius:12px;background:#121212;color:#eee}
+dialog::backdrop{background:#000a}
+.viewer{display:flex;flex-direction:column;height:100%}
+.viewer header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #ffffff17}
+.viewer header button{background:#1ed760;color:#07180d;border:0;border-radius:18px;padding:6px 14px;font-weight:700;cursor:pointer}
+.viewer pre{flex:1;margin:0;padding:16px;overflow:auto;white-space:pre-wrap;font:12px/1.55 ui-monospace,Consolas,monospace;color:#ddd}
+.privacy h2:first-child{margin-top:0}
+.privacy h2{font-size:18px;margin-top:30px;padding-top:12px;border-top:1px solid #ffffff14}.privacy h2:first-child{border:0;padding:0}
+.privacy h3{font-size:15px;margin:20px 0 6px}
+.privacy .updated{color:#999;margin-top:0}
+@media(max-width:600px){.app-shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:12px;gap:8px}.sidebar>.about-link,.sidebar>.desktop-about{margin-top:0}.sidebar .brand-row,.sidebar .desktop-brand{padding-bottom:4px}main{padding:24px 16px 40px}.about-banner{border-radius:10px;margin-bottom:18px}}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OpenGuitarTAB · 關於</title>
+<link rel="icon" href="./assets/OpenGuitarTABicon.ico">
+<link rel="stylesheet" href="./styles/sidebar.css">
+<link rel="stylesheet" href="./styles/shared-navigation.css">
+<link rel="stylesheet" href="./styles/about.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar" aria-label="主要導覽">
+  <div class="brand-row">
+    <a href="./#/catalog" class="brand-mark"><img src="./assets/OpenGuitarTABicon.ico" alt="OpenGuitarTAB"></a>
+    <div class="brand-copy"><div class="brand-name">OpenGuitarTAB</div><div class="brand-subtitle">Guitar TAB Studio</div></div>
+  </div>
+  <nav class="primary-nav" aria-label="網站導覽">
+    <h2 class="shared-nav-heading">線上區</h2>
+    <a class="nav-button" href="./#/catalog"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span class="nav-label">公共樂譜庫</span></a>
+    <a class="nav-button" href="./#/library"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="nav-label">我的樂譜庫</span></a>
+  </nav>
+  <a class="about-link" href="./about.html" aria-current="page" title="關於、授權與隱私權"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>關於</span></a>
+</aside>
+<main>
+  <header class="about-banner">
+    <img src="./assets/about-banner.jpg" alt="OpenGuitarTAB / AI">
+  </header>
+  <section class="about-intro" id="aboutIntro"></section>
+  <div class="tabs" role="tablist" aria-label="關於">
+    <button role="tab" id="tabLicense" aria-controls="panelLicense" aria-selected="true">授權</button>
+    <button role="tab" id="tabPrivacy" aria-controls="panelPrivacy" aria-selected="false" tabindex="-1">隱私權</button>
+  </div>
+
+  <section role="tabpanel" id="panelLicense" aria-labelledby="tabLicense">
+    <p>OpenGuitarTAB 自有部分 © 2026 tp6xu4jo3，免費提供個人非商業使用與學術研究。<span id="ownLicense"></span><a href="https://github.com/tp6xu4jo3/OpenGuitarTAB-AI" target="_blank" rel="noopener">GitHub ↗</a></p>
+    <p id="licenseIntro" class="muted"></p>
+    <div id="licenseSections"></div>
+    <div id="licenseNotes"></div>
+  </section>
+
+  <section role="tabpanel" id="panelPrivacy" aria-labelledby="tabPrivacy" class="privacy" hidden>
+    <p class="muted">載入中…</p>
+  </section>
+</main>
+</div>
+
+<dialog id="viewer" aria-labelledby="viewerTitle">
+  <div class="viewer"><header><strong id="viewerTitle"></strong><button id="viewerClose" type="button">關閉</button></header><pre id="viewerText"></pre></div>
+</dialog>
+
+
+<script src="./src/about-page.js"></script>
+<script type="module" src="./src/shared-navigation.js"></script>
+</body>
+</html>

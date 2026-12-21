@@ -8,7 +8,15 @@
 .sidebar-song-subtitle{display:block;color:#9a9a9a;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;width:100%;text-align:left}
 .song-load-button{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
 .ogt-sidebar-collapsed{--sidebar-width:76px!important;--sidebar:76px!important}
-.ogt-sidebar-collapsed .sidebar .brand-copy,.ogt-sidebar-collapsed .sidebar .desktop-brand a>span,.ogt-sidebar-collapsed .sidebar .desktop-nav h2,.ogt-sidebar-collapsed .sidebar .desktop-nav a>span,.ogt-sidebar-collapsed .sidebar .nav-label,.ogt-sidebar-collapsed .sidebar .sidebar-head,.ogt-sidebar-collapsed .sidebar .song-list,.ogt-sidebar-collapsed .sidebar .sidebar-session,.ogt-sidebar-collapsed .sidebar a[href="./privacy.html"]{display:none!important}
+.ogt-sidebar-collapsed .sidebar .brand-copy,.ogt-sidebar-collapsed .sidebar .desktop-brand a>span,.ogt-sidebar-collapsed .sidebar .desktop-nav h2,.ogt-sidebar-collapsed .sidebar .desktop-nav a>span,.ogt-sidebar-collapsed .sidebar .nav-label,.ogt-sidebar-collapsed .sidebar .sidebar-head,.ogt-sidebar-collapsed .sidebar .song-list,.ogt-sidebar-collapsed .sidebar .sidebar-session{display:none!important}
+.sidebar>.about-link{order:99;margin-top:auto;display:flex;align-items:center;gap:9px;min-height:36px;padding:6px 12px;border-radius:8px;color:#a7a7a7;font:600 13px/20px system-ui,"Microsoft JhengHei",sans-serif;text-decoration:none;flex:none}
+.sidebar>.about-link:hover,.sidebar>.about-link:focus-visible{background:#252525;color:#fff}
+.sidebar>.about-link[aria-current="page"]{background:#20352a;color:#72e59e}
+.sidebar>.about-link svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html.ogt-sidebar-collapsed .sidebar>.about-link{justify-content:center;padding:8px 0}
+html.ogt-sidebar-collapsed .sidebar>.about-link span{display:none}
+.sidebar:has(.sidebar-session:not([hidden]))>.about-link{margin-top:0}
+html.ogt-sidebar-collapsed .sidebar>.about-link{margin-top:auto}
 .ogt-sidebar-collapsed .sidebar .brand-row,.ogt-sidebar-collapsed .sidebar .desktop-brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0}
 .ogt-sidebar-collapsed .sidebar .sidebar-collapse-toggle{margin:0}
 .ogt-sidebar-collapsed .sidebar .primary-nav .nav-button,.ogt-sidebar-collapsed .sidebar .desktop-nav a{display:flex;align-items:center;justify-content:center;min-width:0;padding:0;gap:0;min-height:40px}

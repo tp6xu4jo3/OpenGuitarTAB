@@ -1,0 +1,22 @@
+OpenGuitarTAB 授權條款
+
+Copyright (c) 2026 tp6xu4jo3
+
+1. 適用範圍
+   本條款只適用於 OpenGuitarTAB 自有的程式碼、介面與文件（含 OpenGuitarTAB AI
+   編譜功能，以下稱「OpenGuitarTAB 自有部分」）。
+   OpenGuitarTAB 內含或下載使用的第三方元件、模型與資料，各依其本身的授權條款使用，
+   不受本條款限制，詳見 THIRD_PARTY_LICENSES.md 與 licenses/ 資料夾。
+
+2. 允許的使用
+   OpenGuitarTAB 自有部分免費提供個人非商業使用與學術研究。
+
+3. 禁止的使用
+   禁止將 OpenGuitarTAB 自有部分用於商業用途。
+
+4. 內容
+   請只匯入與轉譜取得授權的音訊與曲譜。使用者對自己匯入、轉譜、編輯或分享的內容負責。
+
+5. 不提供擔保
+   OpenGuitarTAB 依「現狀」提供，不附帶任何明示或默示的擔保。作者不對使用
+   OpenGuitarTAB 所產生的任何損害負責。

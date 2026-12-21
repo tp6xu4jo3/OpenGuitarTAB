@@ -4,44 +4,74 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b0b0b" />
-  <link rel="icon" href="./assets/OpenGuitarTABicon.ico" sizes="64x64" />
+  <link rel="icon" href="./assets/OpenGuitarTABicon.ico" sizes="256x256" />
   <title>隱私權政策｜OpenGuitarTAB</title>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; }
     body { margin: 0; background: #0b0b0b; color: #f5f5f5; line-height: 1.7; }
     main { width: min(760px, calc(100% - 40px)); margin: 0 auto; padding: 56px 0 72px; }
     h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); }
-    h2 { margin: 32px 0 8px; font-size: 1.15rem; }
+    h2 { margin: 40px 0 8px; font-size: 1.3rem; padding-top: 16px; border-top: 1px solid #ffffff17; }
+    h3 { margin: 24px 0 6px; font-size: 1.05rem; }
     p, li { color: #d6d6d6; }
     a { color: #9ec5ff; }
+    code { font-size: .92em; color: #e8e8e8; }
     .updated { color: #9b9b9b; margin-top: 0; }
     .back { display: inline-block; margin-top: 36px; }
   </style>
 </head>
 <body>
-  <main>
+  <!-- 網站 /privacy.html 與電腦程式「關於 → 隱私權」共用這份內容（程式讀取 #privacy 內的段落）。 -->
+  <main id="privacy">
     <h1>OpenGuitarTAB 隱私權政策</h1>
-    <p class="updated">最後更新：2026 年 9 月 27 日</p>
+    <p class="updated">最後更新：2026 年 12 月 21 日</p>
 
-    <p>OpenGuitarTAB 是用來建立、管理及瀏覽吉他 TAB 曲譜的網站。本政策說明網站如何處理 Google 使用者資料。</p>
+    <p>OpenGuitarTAB 是用來建立、管理及瀏覽吉他 TAB 曲譜的工具，包含網站（<a href="https://openguitartab.vercel.app">openguitartab.vercel.app</a>）與 Windows 電腦程式（OpenGuitarTAB.exe，含 AI 鋼琴轉吉他譜功能）。本政策說明兩者如何處理你的資料：網站處理 Google 使用者資料，電腦程式的資料則留在你的電腦上。</p>
 
-    <h2>存取的資料</h2>
-    <p>經資料夾擁有者授權後，OpenGuitarTAB 會透過 Google Drive API 存取指定資料夾中的曲譜 JSON 檔案及必要的檔案資訊，例如檔名、檔案 ID、修改時間與上層資料夾。網站不會任意讀取指定資料夾以外的 Drive 檔案。</p>
+    <h2>網站</h2>
 
-    <h2>資料用途</h2>
-    <p>上述資料只用於顯示曲譜、儲存修改、建立或刪除曲譜，以及提供公共曲庫與個人曲譜櫃功能。Google OAuth 憑證只在伺服器端用於取得 Drive API 存取權，不會提供給瀏覽器。</p>
+    <h3>存取的資料</h3>
+    <p>使用 Google 帳號登入時，OpenGuitarTAB 會取得帳號識別碼、經驗證的電子郵件及登入所需的資料，並在你授權後透過 Google Drive API 讀寫應用程式建立或經授權存取的曲譜 JSON 檔案及必要的檔案資訊，例如檔名、檔案 ID、修改時間與上層資料夾。網站不會任意讀取其他 Drive 檔案。你也可以自行設定公開暱稱及上傳頭像。</p>
 
-    <h2>資料儲存與分享</h2>
-    <p>曲譜檔案保留在資料夾擁有者的 Google Drive。網站使用 Vercel 提供網站與伺服器功能；服務供應商可能依其政策處理必要的技術紀錄。OpenGuitarTAB 不販售 Google 使用者資料，也不將資料用於廣告。</p>
+    <h3>資料用途</h3>
+    <p>上述資料只用於驗證登入身分、管理存取權限、顯示及管理曲譜、提供個人與公共曲庫，以及顯示公開作者資料。Google OAuth 用戶端密鑰及 Drive 存取憑證由伺服器端處理。</p>
 
-    <h2>資料保留與刪除</h2>
-    <p>曲譜會保留至使用者透過網站或 Google Drive 刪除為止。使用者也可以在 Google 帳戶的安全性設定中撤銷 OpenGuitarTAB 的存取權。</p>
+    <h3>資料儲存與分享</h3>
+    <p>未公開的個人曲譜儲存在使用者自己的 Google Drive。發布曲譜時，公開版本儲存在管理者的公共曲庫，其他人可瀏覽，管理者可管理公開版本；公開暱稱及頭像也儲存在管理者的 Drive，供公共曲庫顯示。網站使用 Vercel 提供網站與伺服器功能；服務供應商可能依其政策處理必要的技術紀錄。OpenGuitarTAB 不販售 Google 使用者資料，也不將資料用於廣告。</p>
 
-    <h2>安全措施</h2>
+    <h3>資料保留與刪除</h3>
+    <p>個人曲譜會保留至使用者透過網站或 Google Drive 刪除為止；使用者可在網站下架已發布的曲譜、修改暱稱或移除頭像。若要刪除資料或公共曲庫中的紀錄，可透過下方聯絡方式提出需求。使用者也可以在 Google 帳戶的安全性設定中撤銷 OpenGuitarTAB 的存取權。</p>
+
+    <h3>安全措施</h3>
     <p>網站使用 HTTPS，並將 OAuth 憑證保存在伺服器端環境變數中。任何網路服務皆無法保證絕對安全，但我們會限制資料使用於上述必要功能。</p>
 
+    <h2>電腦程式（OpenGuitarTAB.exe）</h2>
+
+    <h3>資料存放在你的電腦</h3>
+    <ul>
+      <li>曲譜、專案（.ogtab、.pianoproject）、匯入的音訊與轉譜結果都存在本機曲庫資料夾（預設為 <code data-ogt-library>文件\OpenGuitarTAB AI\Library</code>），程式不會上傳。</li>
+      <li>AI 轉譜、節拍偵測與音訊解碼全部在你的電腦上執行（GPU 或 CPU），音訊不會送到任何伺服器。</li>
+      <li>程式不收集使用統計，不含廣告或追蹤程式，本地功能不需要帳號。</li>
+    </ul>
+
+    <h3>程式何時會連上網路</h3>
+    <ul>
+      <li><strong>線上區</strong>：在程式視窗中開啟 OpenGuitarTAB 網站，等同用瀏覽器瀏覽網站，適用上方「網站」的說明。網站的 Cookie 與登入狀態存在程式資料夾的 <code>runtime\webview</code>，只有這個程式使用。</li>
+      <li><strong>下載AI模組</strong>：只在你按下並確認後，才連到 python.org、bootstrap.pypa.io、download.pytorch.org、pypi.org、zenodo.org、cloud.cp.jku.at 與 gyan.dev 下載檔案。請求只包含一般連線資訊（例如 IP 位址）與程式名稱、版本，不含你的曲譜或個人資料；這些網站依各自的隱私權政策處理連線紀錄。</li>
+      <li>外部連結會用你的預設瀏覽器開啟。除此之外，程式不會自行連網，也不會自動檢查更新。</li>
+    </ul>
+
+    <h3>在本機進行的檢查</h3>
+    <p>顯示 AI 安裝清單時，程式會在本機執行 <code>nvidia-smi</code>、<code>py -0p</code> 等指令，檢查顯示卡、已安裝的 Python、PyTorch 與模型，讓你選擇沿用。檢查結果只顯示在畫面上，不會傳出電腦；只有你選擇「套用本機」的項目才會被複製到程式的 AI 環境，原本的安裝不會被修改。</p>
+
+    <h3>本機服務與安全</h3>
+    <p>程式內部的服務只接受本機（127.0.0.1）連線，並用每次啟動時隨機產生的金鑰，限制只有 OpenGuitarTAB 視窗能存取，其他程式或網頁無法讀取你的曲庫。程式本身不含任何網站或 Google 的金鑰；雲端曲譜的權限只存在網站伺服器。</p>
+
+    <h3>記錄檔與刪除資料</h3>
+    <p>錯誤記錄（<code>runtime\logs\app.log</code>）與 AI 安裝記錄（<code>runtime\ai-python\install.log</code>）只存在本機，用於排除問題，內容可能包含檔案路徑；回報問題時你可以自行決定是否附上。刪除曲庫資料夾即可移除所有曲譜；刪除程式資料夾中的 <code>runtime</code> 會移除 AI 模組、模型、記錄檔與網站登入狀態。轉譜過程的暫存檔會在關閉程式時自動清除。</p>
+
     <h2>聯絡方式</h2>
-    <p>若有隱私相關問題，請透過 <a href="https://github.com/tp6xu4jo3/OpenGuitarTAB/issues">OpenGuitarTAB GitHub Issues</a> 聯絡。</p>
+    <p>若有隱私相關問題，請透過 <a href="https://github.com/tp6xu4jo3/OpenGuitarTAB-AI/issues">OpenGuitarTAB GitHub Issues</a> 聯絡。</p>
 
     <p>OpenGuitarTAB 對 Google API 所取得資訊的使用及傳輸，將遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer">Google API Services User Data Policy</a>，包括 Limited Use 規定。</p>
 
