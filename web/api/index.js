@@ -12,7 +12,8 @@ import {
 import {
   aggregateCatalogWorks,
   createCatalogId,
-  ensureArrangementIdentity
+  ensureArrangementIdentity,
+  normalizeDifficulty
 } from '../src/catalog/work-model.js';
 import {
   enrichSongMedia,
@@ -53,7 +54,7 @@ const SONG_FIELD_ORDER = [
   'source', 'author',
   'playStyle',
   'midiBeatScale',
-  'difficulty',
+  'difficulty', 'difficultyScale',
   'createdAt',
   'updatedAt',
   'artist',
@@ -520,9 +521,8 @@ function catalogIndexSong(song, file) {
     source: String(enriched.source || ''),
     author: String(enriched.author || ''),
     playStyle: enriched.playStyle === 'chord' ? 'chord' : enriched.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
-    difficulty: Number.isFinite(Number(enriched.difficulty))
-      ? Math.min(5, Math.max(1, Math.round(Number(enriched.difficulty))))
-      : null,
+    difficulty: normalizeDifficulty(enriched),
+    difficultyScale: 10,
     tempo: Number(enriched.tempo) || 120,
     capo: Number.isFinite(Number(enriched.capo)) ? Number(enriched.capo) : 0,
     beatsPerMeasure: Number(enriched.beatsPerMeasure) === 3 ? 3 : 4,
@@ -547,7 +547,8 @@ function catalogApiMeta(record, file) {
     source: String(normalized.source || ''),
     author: String(normalized.author || ''),
     playStyle: normalized.playStyle === 'chord' ? 'chord' : normalized.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
-    difficulty: normalized.difficulty ?? null,
+    difficulty: normalizeDifficulty(normalized),
+    difficultyScale: 10,
     tempo: Number(normalized.tempo) || 120,
     capo: Number.isFinite(Number(normalized.capo)) ? Number(normalized.capo) : 0,
     beatsPerMeasure: Number(normalized.beatsPerMeasure) === 3 ? 3 : 4,
@@ -593,9 +594,8 @@ export function cleanSongForWrite(song) {
     author: String(input.author || ''),
     playStyle: input.playStyle === 'chord' ? 'chord' : input.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
     midiBeatScale: validateMidiBeatScale(input.midiBeatScale),
-    difficulty: Number.isFinite(Number(input.difficulty))
-      ? Math.min(5, Math.max(1, Math.round(Number(input.difficulty))))
-      : undefined,
+    difficulty: normalizeDifficulty(input) ?? undefined,
+    difficultyScale: normalizeDifficulty(input) === null ? undefined : 10,
     createdAt: Number(input.createdAt) || Date.now(),
     updatedAt: Number(input.updatedAt) || Date.now(),
     artist: String(input.artist || ''),
@@ -686,7 +686,8 @@ function normalizeCatalogArrangement(item) {
     source: String(item.source || ''),
     author: String(item.author || ''),
     playStyle: item.playStyle === 'chord' ? 'chord' : item.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
-    difficulty: Number.isFinite(Number(item.difficulty)) ? Math.min(5, Math.max(1, Math.round(Number(item.difficulty)))) : null,
+    difficulty: normalizeDifficulty(item),
+      difficultyScale: 10,
     tempo: Number(item.tempo) || 120,
     capo: Number.isFinite(Number(item.capo)) ? Number(item.capo) : 0,
     beatsPerMeasure: Number(item.beatsPerMeasure) === 3 ? 3 : 4,
@@ -853,7 +854,8 @@ function catalogIndexFromSongs(sourceFiles, songs, omittedDriveFileIds = []) {
       source: String(song.source || ''),
     author: String(song.author || ''),
       playStyle: song.playStyle === 'chord' ? 'chord' : song.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
-      difficulty: Number.isFinite(Number(song.difficulty)) ? Math.min(5, Math.max(1, Math.round(Number(song.difficulty)))) : null,
+      difficulty: normalizeDifficulty(song),
+      difficultyScale: 10,
       tempo: Number(song.tempo) || 120,
       capo: Number.isFinite(Number(song.capo)) ? Number(song.capo) : 0,
       beatsPerMeasure: Number(song.beatsPerMeasure) === 3 ? 3 : 4,
@@ -884,6 +886,7 @@ function catalogIndexFromSongs(sourceFiles, songs, omittedDriveFileIds = []) {
       author: song.author,
       playStyle: song.playStyle,
       difficulty: song.difficulty,
+      difficultyScale: 10,
       tempo: song.tempo,
       capo: song.capo,
       beatsPerMeasure: song.beatsPerMeasure,
@@ -1343,7 +1346,7 @@ async function handleGoogleLibrary(req, res, action, session) {
     const entry = await readManagedEntry(id);
     if (!songIsPublic(entry.song)) throw new Error('PUBLIC_SONG_NOT_AVAILABLE');
     const copy = { ...entry.song, id: createCatalogId('song'), arrangementId: createCatalogId('arr'), createdAt: Date.now() };
-    return reply({ song: await enrich(await personal.save(copy, { create:true, link:{ sourcePublicFileId:id } })) });
+    return reply({ song: await enrich(await personal.save(copy, { create:true, link:{ sourcePublicFileId:id, sourceAuthor:entry.song.author || entry.song._opentab?.uploadedBy || '' } })) });
   }
   if (action === 'save' && (!id || isPersonalId(id))) return reply({ song: await enrich(await personal.save(body.song)) });
   if (!isPersonalId(id)) { if (action === 'publish' && !id) throw new Error('SAVE_BEFORE_PUBLISH'); return false; }

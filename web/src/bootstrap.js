@@ -1,6 +1,6 @@
 import { setEditorTitle } from './editor/title.js';
 import { SongBrowser, worksFromSongs } from './catalog/song-browser.js';
-import { formatArrangementDisplayName } from './catalog/work-model.js';
+import { formatArrangementDisplayName, normalizeDifficulty } from './catalog/work-model.js';
 import { compactSong, deserializeSong } from './core/song-codec.js';
 import {
   songOwner,
@@ -39,6 +39,7 @@ export async function startApplication(dataSource, { extraScripts = [], renderWo
     renderWorkExtras,
     worksFromSongs,
     formatArrangementDisplayName,
+    normalizeDifficulty,
     APP_CONFIG,
     createBlankDocumentV3,
     ensureSongDocumentV3

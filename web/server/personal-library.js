@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { googleAccessToken } from './google-auth.js';
 const FOLDER_MIME='application/vnd.google-apps.folder';
 const FIELDS='id,name,description,appProperties,parents,mimeType,trashed,modifiedTime';
-const META_KEYS=['id','workId','arrangementId','arrangementName','name','artist','author','album','source','playStyle','difficulty','tempo','capo','beatsPerMeasure','createdAt','updatedAt'];
+const META_KEYS=['id','workId','arrangementId','arrangementName','name','artist','author','album','source','playStyle','difficulty','difficultyScale','tempo','capo','beatsPerMeasure','createdAt','updatedAt'];
 const safeId=id=>/^[A-Za-z0-9_-]+$/.test(String(id||''));
 export const isPersonalId=id=>String(id||'').startsWith('personal:');
 const rawId=id=>{const value=String(id||'').slice(9);if(!isPersonalId(id)||!safeId(value))throw new Error('INVALID_PERSONAL_FILE_ID');return value;};
@@ -44,7 +44,7 @@ export class PersonalLibrary {
   return {file,token};
  }
  attach(song,file,link={}){
-  return {...song,owner:this.session.username,public:Boolean(link.public),_driveFileId:'personal:'+file.id,_driveFileName:file.name,_driveModifiedTime:file.modifiedTime||'',_opentab:{owner:this.session.username,public:Boolean(link.public),...(link.publicFileId?{publicFileId:link.publicFileId,publishedAt:link.publishedAt||1}:{}),...(link.sourcePublicFileId?{sourcePublicFileId:link.sourcePublicFileId}:{})}};
+  return {...song,owner:this.session.username,public:Boolean(link.public),_driveFileId:'personal:'+file.id,_driveFileName:file.name,_driveModifiedTime:file.modifiedTime||'',_opentab:{owner:this.session.username,public:Boolean(link.public),...(link.publicFileId?{publicFileId:link.publicFileId,publishedAt:link.publishedAt||1}:{}),...(link.sourcePublicFileId?{sourcePublicFileId:link.sourcePublicFileId,sourceAuthor:link.sourceAuthor||''}:{})}};
  }
  async list(){
   const token=await this.token();

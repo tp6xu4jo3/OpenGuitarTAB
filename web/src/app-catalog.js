@@ -114,7 +114,8 @@ function iconButton(className, label, svg) {
 
 function closeArrangementMenus() {
   if (!activeArrangementMenu) return;
-  const { menu, trigger } = activeArrangementMenu;
+  const { menu, trigger, card } = activeArrangementMenu;
+  card?.classList.remove('menu-open');
   menu.classList.remove('open');
   menu.style.left = '';
   menu.style.top = '';
@@ -149,13 +150,15 @@ function openArrangementMenu(trigger, menu) {
   document.body.appendChild(menu);
   menu.classList.add('open');
   trigger.setAttribute('aria-expanded', 'true');
-  activeArrangementMenu = { menu, trigger };
+  const card = trigger.closest('.work-card');
+  card?.classList.add('menu-open');
+  activeArrangementMenu = { menu, trigger, card };
   positionArrangementMenu(trigger, menu);
 }
 
 function arrangementDifficultyText(value) {
   const number = Number(value);
-  return Number.isFinite(number) && number >= 1 && number <= 5 ? `☆${Math.round(number)}` : '☆-';
+  return Number.isFinite(number) && number >= 1 && number <= 10 ? `☆${Math.round(number)}` : '☆-';
 }
 
 function arrangementPlayStyleText(value) {
@@ -178,7 +181,7 @@ function appendArrangementMenuInfo(menu, arrangement) {
   [
     ['難度', arrangementDifficultyText(arrangement.difficulty)],
     ['類型', arrangementPlayStyleText(arrangement.playStyle)],
-    ['來源', String(arrangement.source || '-')]
+    ['作者', String(arrangement.author || arrangement.uploadedBy || '-')]
   ].forEach(([labelText, valueText]) => {
     const row = document.createElement('div');
     row.className = 'work-card-action-menu-info-row';
@@ -269,7 +272,7 @@ function markAddButtonAdded(button, { animate = false } = {}) {
   if (!button) return;
   button.classList.remove('is-adding', 'just-added');
   button.classList.add('is-added');
-  button.textContent = '✓';
+  button.textContent = button.id === 'addPreviewSongButton' ? '已儲存' : '✓';
   button.setAttribute('aria-label', '已在我的曲譜');
   button.title = '已在我的曲譜';
   button.disabled = true;
@@ -283,13 +286,15 @@ function markAddButtonAdded(button, { animate = false } = {}) {
 
 async function addCatalogArrangement(arrangement, button = null) {
   if (!window.authState?.user) {
-    openLoginModal('#/library');
+    openLoginModal(previewSong ? location.hash : '#/library');
     return;
   }
-  if (catalogArrangementCanManage(arrangement)) {
+  if (catalogArrangementCanManage(arrangement) && !(window.authState?.user?.provider === 'google' && arrangementOwner(arrangement) !== window.authState.user.username)) {
     markAddButtonAdded(button, { animate: true });
     return;
   }
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
   await ensureUserLibraryLoaded();
   if (catalogArrangementIsAdded(arrangement)) {
     markAddButtonAdded(button, { animate: true });
@@ -299,15 +304,14 @@ async function addCatalogArrangement(arrangement, button = null) {
     if (button) {
       button.disabled = true;
       button.classList.add('is-adding');
-      button.textContent = '…';
+      button.textContent = button.id === 'addPreviewSongButton' ? '儲存中…' : '…';
       button.setAttribute('aria-label', '加入中');
       button.title = '加入中';
     }
     const result = await dataSource.clonePublicSong(arrangement._driveFileId);
     const copy = hydrateSong(result.song);
     replaceSongRecord(copy);
-    currentSongId = copy.id;
-    previewSong = null;
+    if (!previewSong) currentSongId = copy.id;
     renderSongList();
     renderLibraryGrid();
     markAddButtonAdded(button, { animate: true });
@@ -317,7 +321,7 @@ async function addCatalogArrangement(arrangement, button = null) {
     if (button) {
       button.disabled = false;
       button.classList.remove('is-adding');
-      button.textContent = '＋';
+      button.textContent = button.id === 'addPreviewSongButton' ? '儲存' : '＋';
       button.setAttribute('aria-label', '加入我的曲譜');
       button.title = '加入我的曲譜';
     }
@@ -498,7 +502,7 @@ async function loadUserLibrary() {
     songs = (Array.isArray(result.songs) ? result.songs : []).map(song => ({ ...song }));
     libraryLoadedUsername = username;
     libraryLoadError = '';
-    if (!songs.some(song => song.id === currentSongId)) currentSongId = songs[0]?.id || null;
+    if (!previewSong && !songs.some(song => song.id === currentSongId)) currentSongId = songs[0]?.id || null;
     const hint = document.getElementById('libraryStorageHint');
     if (hint) {
       hint.textContent = dataSource.isLocalTest
@@ -515,7 +519,7 @@ async function loadUserLibrary() {
     console.error(error);
     libraryLoadedUsername = '';
     songs = [];
-    currentSongId = null;
+    if (!previewSong) currentSongId = null;
     libraryLoadError = dataSourceLoadErrorMessage(error, '個人曲譜');
     renderSongList();
     renderLibraryGrid();
@@ -580,8 +584,15 @@ async function openCatalogPreview(id) {
     window.setEditorTitle(previewSong);
     setPreviewActive(true);
     saveSongButton.hidden = true;
-    downloadSongButton.hidden = true;
-    addPreviewSongButton.hidden = dataSource.capabilities?.readOnly || dataSource.isLocalLibrary || catalogArrangementCanManage(arrangement) || catalogArrangementIsAdded(arrangement);
+    if (downloadSongButton) downloadSongButton.hidden = true;
+    const canAdd = !dataSource.capabilities?.readOnly && !dataSource.isLocalLibrary;
+    addPreviewSongButton.hidden = !canAdd;
+    if (canAdd) {
+      addPreviewSongButton.classList.remove('is-added', 'is-adding');
+      addPreviewSongButton.disabled = false;
+      addPreviewSongButton.textContent = '儲存';
+      if (catalogArrangementIsAdded(arrangement) || (catalogArrangementCanManage(arrangement) && !(window.authState?.user?.provider === 'google' && arrangementOwner(arrangement) !== window.authState.user.username))) markAddButtonAdded(addPreviewSongButton);
+    }
     setScoreViewEnabled(true);
     showPage('editor');
     window.editorV3?.renderCurrentSong?.();
@@ -603,7 +614,7 @@ async function openLocalEditor(arrangementId) {
     if (!loaded) { setRoute('#/catalog'); return; }
     previewSong = null;
     saveSongButton.hidden = false;
-    downloadSongButton.hidden = dataSource.isLocalTest;
+    if (downloadSongButton) downloadSongButton.hidden = dataSource.isLocalTest;
     addPreviewSongButton.hidden = true;
     setPreviewActive(false);
     setScoreViewEnabled(false);
@@ -700,7 +711,7 @@ editorBackButton.addEventListener('click', () => setRoute(previousNonEditorRoute
 addPreviewSongButton.addEventListener('click', () => {
   const fileId = previewSong?._catalogFileId || previewSong?._driveFileId;
   const found = findCatalogArrangement(fileId);
-  if (found) addCatalogArrangement(found.arrangement);
+  if (found) void addCatalogArrangement(found.arrangement, addPreviewSongButton);
 });
 document.addEventListener('click', event => {
   if (!event.target.closest('.work-card-action-menu-shell') && !event.target.closest('.work-card-action-menu')) {

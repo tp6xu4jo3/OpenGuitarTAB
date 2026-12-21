@@ -48,6 +48,12 @@ export function ensureArrangementIdentity(song, { fileId = '', idFactory = creat
   return source;
 }
 
+export function normalizeDifficulty(song) {
+  const value = song?.difficulty;
+  if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return null;
+  return Math.min(10, Math.max(1, Math.round(Number(value) * (Number(song.difficultyScale) === 10 ? 1 : 2))));
+}
+
 function arrangementFromCatalogMeta(meta) {
   const source = ensureArrangementIdentity(meta, { fileId: meta?._driveFileId || '' });
   return {
@@ -60,7 +66,9 @@ function arrangementFromCatalogMeta(meta) {
     author: String(source.author || ''),
     authorAvatar: String(source.authorAvatar || ''),
     playStyle: source.playStyle === 'chord' ? 'chord' : source.playStyle === 'fingerstyle' ? 'fingerstyle' : '',
-    difficulty: Number.isFinite(Number(source.difficulty)) ? Math.min(5, Math.max(1, Math.round(Number(source.difficulty)))) : null,
+    // 難度 1–10 級；沒有 difficultyScale: 10 的舊資料（1–5 級）乘以 2
+    difficulty: normalizeDifficulty(source),
+    difficultyScale: 10,
     owner: String(source.owner || ''),
     uploadedBy: String(source.uploadedBy || source.owner || 'OpenGuitarTAB'),
     public: source.public === true,

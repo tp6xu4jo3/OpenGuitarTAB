@@ -64,8 +64,7 @@
           </div>
           <div class="header-actions">
               <button class="save-button" id="saveSongButton" type="button">儲存</button>
-              <button class="download-button" id="downloadSongButton" type="button">上傳</button>
-              <button class="add-preview-button" id="addPreviewSongButton" type="button" hidden aria-label="加入曲譜櫃" data-tooltip="加入曲譜櫃">+</button>
+              <button class="save-button" id="addPreviewSongButton" type="button" hidden>儲存</button>
             </div>
           <div class="editor-title-wrap"><div class="editor-title-lines"><div class="editor-title-primary"><h1 id="editorTitle">吉他 TAB 譜製作器</h1><span id="editorAuthor" hidden></span></div><div class="editor-title-secondary"><span id="editorSongName" hidden></span><span id="editorArtist" hidden></span></div></div><span class="preview-badge" id="previewBadge" hidden>預覽</span></div>
           <div class="header-meta-controls" aria-label="看譜模式">
@@ -120,8 +119,8 @@
 
   <div class="modal-backdrop" id="publishModal" aria-hidden="true">
     <div class="rename-dialog publish-dialog" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
-      <h2 id="publishModalTitle">上傳到公共曲譜</h2>
-      <p class="publish-description">上傳前可修改曲目與曲譜資訊。側邊欄「重新命名」仍只修改譜名。</p>
+      <h2 id="publishModalTitle">儲存曲譜</h2>
+      <p class="publish-description">儲存或上傳前可修改曲目與曲譜資訊。</p>
       <div class="publish-identity-group"><label class="publish-field" for="publishNameInput">曲名</label>
       <input class="rename-input" id="publishNameInput" type="text" maxlength="80" autocomplete="off" required /><label class="publish-field" for="publishArtistInput">藝人</label>
       <input class="rename-input" id="publishArtistInput" type="text" maxlength="80" autocomplete="off" required /></div><div class="publish-identity-group"><label class="publish-field" for="publishArrangementNameInput">譜名</label>
@@ -131,11 +130,11 @@
         <button type="button" class="publish-style-option" data-value="fingerstyle" role="radio" aria-checked="true">指彈</button>
         <button type="button" class="publish-style-option" data-value="chord" role="radio" aria-checked="false">和弦</button>
       </div>
-      <div class="publish-field publish-difficulty-label">難度 <span id="publishDifficultyValue" class="publish-difficulty-value">3</span></div>
-      <input id="publishDifficultyInput" class="publish-difficulty-range" type="range" min="1" max="5" step="1" value="3" aria-label="難度 1 到 5" />
+      <div class="publish-field publish-difficulty-label">難度 <span id="publishDifficultyValue" class="publish-difficulty-value">5</span></div>
+      <input id="publishDifficultyInput" class="publish-difficulty-range" type="range" min="1" max="10" step="1" value="5" aria-label="難度 1 到 10" />
       <p class="publish-uploader" hidden>上傳者：<strong id="publishUploader"></strong></p>
       <p class="publish-error" id="publishError" role="alert"></p>
-      <div class="rename-actions"><button class="modal-button cancel" id="publishCancel" type="button">取消</button><button class="modal-button confirm" id="publishConfirm" type="button">上傳</button></div>
+      <div class="rename-actions save-dialog-actions"><button class="modal-button cancel" id="publishDownload" type="button">下載</button><button class="modal-button cancel" id="publishCancel" type="button">取消</button><button class="modal-button confirm" id="publishConfirm" type="button">儲存</button><button class="modal-button confirm" id="publishPublic" type="button">上傳公共樂譜</button></div>
     </div>
   </div>
 
@@ -145,6 +144,8 @@
       <div class="new-song-identity" id="blankSongIdentity" hidden>
         <label class="publish-field" for="newSongNameInput">曲名</label>
         <input class="rename-input" id="newSongNameInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：晴る" required />
+        <label class="publish-field" for="newSongArtistInput">藝人</label>
+        <input class="rename-input" id="newSongArtistInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：ヨルシカ（可留空）" />
         <label class="publish-field" for="newSongArrangementNameInput">譜名</label>
         <input class="rename-input" id="newSongArrangementNameInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：晴る 指彈版" required />
         <p class="new-song-name-note">側邊欄「重新命名」只修改譜名；曲名可在編輯器的「上傳」視窗修改。</p>

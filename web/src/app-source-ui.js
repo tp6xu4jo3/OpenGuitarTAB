@@ -15,7 +15,7 @@
 
   function clampDifficulty(value) {
     const number = Math.round(Number(value));
-    return Number.isFinite(number) ? Math.min(5, Math.max(1, number)) : 3;
+    return Number.isFinite(number) ? Math.min(10, Math.max(1, number)) : 5;
   }
 
   function validPlayStyle(value) {
@@ -52,7 +52,7 @@
     if (field('author')) field('author').value = String(source.author || source._opentab?.displayName || source._opentab?.uploadedBy || window.authState?.user?.displayName || window.authState?.user?.username || '').trim();
     setPlayStyle(validPlayStyle(source.playStyle) || 'fingerstyle');
     const difficulty = document.getElementById(DIFFICULTY_INPUT_ID);
-    if (difficulty) difficulty.value = String(clampDifficulty(source.difficulty));
+    if (difficulty) difficulty.value = String(window.normalizeDifficulty(source) ?? 5);
     updateDifficultyValue();
   }
 
@@ -64,7 +64,8 @@
       artist: field('artist')?.value.trim() || '',
       author: field('author')?.value.trim() || '',
       playStyle: validPlayStyle(toggle?.dataset.value) || 'fingerstyle',
-      difficulty: clampDifficulty(document.getElementById(DIFFICULTY_INPUT_ID)?.value)
+      difficulty: clampDifficulty(document.getElementById(DIFFICULTY_INPUT_ID)?.value),
+      difficultyScale: 10
     };
   }
 

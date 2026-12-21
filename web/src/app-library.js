@@ -47,13 +47,25 @@ function hydrateSong(raw) {
 
 function replaceSongRecord(updated) {
   const normalized = hydrateSong(updated);
+  const previousFileId = updated?._previousDriveFileId;
   const index = songs.findIndex(song =>
-    (normalized._driveFileId && song._driveFileId === normalized._driveFileId)
+    (previousFileId && song._driveFileId === previousFileId)
+    || (normalized._driveFileId && song._driveFileId === normalized._driveFileId)
     || (normalized.arrangementId && song.arrangementId === normalized.arrangementId)
     || song.id === normalized.id
   );
-  if (index >= 0) songs[index] = normalized;
-  else songs.unshift(normalized);
+  if (index >= 0) {
+    const previous = songs[index];
+    songs[index] = normalized;
+    // 本機版改名後檔案搬了位置、ID 跟著改變：沿用目前開啟的曲譜與網址
+    if (previousFileId && previous.id !== normalized.id) {
+      if (currentSongId === previous.id) currentSongId = normalized.id;
+      const oldRoute = encodeURIComponent(previous.arrangementId || '');
+      if (oldRoute && location.hash.includes(oldRoute)) {
+        history.replaceState(null, '', location.hash.replace(oldRoute, encodeURIComponent(normalized.arrangementId)));
+      }
+    }
+  } else songs.unshift(normalized);
   if (!currentSongId || currentSongId === normalized.id) currentSongId = normalized.id;
   return normalized;
 }
@@ -82,7 +94,8 @@ function readNewSongIdentity({ focusInvalid = true } = {}) {
     if (focusInvalid) newSongArrangementNameInput?.focus();
     return null;
   }
-  return { name, arrangementName };
+  const artist = String(document.getElementById('newSongArtistInput')?.value || '').trim();
+  return artist ? { name, arrangementName, artist } : { name, arrangementName };
 }
 
 function libraryActionsFor(song) {
@@ -353,6 +366,8 @@ function openNewSongModal() {
   setBlankSongFormVisible(false);
   if (newSongNameInput) newSongNameInput.value = '';
   if (newSongArrangementNameInput) newSongArrangementNameInput.value = '';
+  const newSongArtistInput = document.getElementById('newSongArtistInput');
+  if (newSongArtistInput) newSongArtistInput.value = '';
   if (uploadJsonInput) uploadJsonInput.value = '';
   newSongModal.classList.add('open');
   newSongModal.setAttribute('aria-hidden', 'false');
@@ -373,6 +388,9 @@ async function createNewSong(beatsPerMeasure) {
     id: uid(),
     name: identity.name,
     arrangementName: identity.arrangementName,
+    ...(identity.artist ? { artist: identity.artist } : {}),
+    difficulty: 5,
+    difficultyScale: 10,
     tempo: 120,
     capo: 0,
     beatsPerMeasure: beats,
@@ -431,12 +449,14 @@ document.addEventListener('keydown', event => {
 addRowButton.addEventListener('click', addTabSystem);
 removeRowButton.addEventListener('click', removeLastTabSystem);
 saveSongButton.addEventListener('click', saveCurrentSong);
-downloadSongButton.addEventListener('click', openPublishModal);
+downloadSongButton?.addEventListener('click', () => (dataSource.isLocalLibrary ? window.uploadCurrentSongOnline() : openPublishModal()));
 publishCancel.addEventListener('click', closePublishModal);
-publishConfirm.addEventListener('click', confirmPublishSong);
+publishConfirm.addEventListener('click', () => confirmPublishSong('save'));
+document.getElementById('publishPublic')?.addEventListener('click', () => confirmPublishSong('publish'));
+document.getElementById('publishDownload')?.addEventListener('click', () => confirmPublishSong('download'));
 publishModal.querySelectorAll('input[type="text"]').forEach(input => {
   input.addEventListener('keydown', event => {
-    if (event.key === 'Enter') confirmPublishSong();
+    if (event.key === 'Enter') confirmPublishSong('save');
     if (event.key === 'Escape') closePublishModal();
   });
 });

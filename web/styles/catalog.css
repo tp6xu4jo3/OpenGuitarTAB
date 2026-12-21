@@ -55,11 +55,11 @@
 .song-browser-rail.is-expanded{grid-template-columns:repeat(auto-fill,275.2px);grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:unset;grid-auto-rows:auto;min-height:0;overflow:visible;scroll-snap-type:none}
 .song-card{min-width:0;width:100%;height:auto;aspect-ratio:4/5;align-self:start;box-sizing:border-box;border:1px solid rgba(255,255,255,.05);border-radius:20px;background:transparent;scroll-snap-align:start;perspective:1200px;transition:transform .24s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover) and (pointer:fine){
-  .song-card:hover,.artist-filter-button:hover .artist-filter-avatar{transform:translateY(-3px)}
+  .song-card:hover,.song-card.menu-open,.artist-filter-button:hover .artist-filter-avatar{transform:translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){
   .song-card,.artist-filter-avatar{transition:none}
-  .song-card:hover,.artist-filter-button:hover .artist-filter-avatar{transform:none}
+  .song-card:hover,.song-card.menu-open,.artist-filter-button:hover .artist-filter-avatar{transform:none}
 }
 .song-card:focus-visible{outline:2px solid #1ed760;outline-offset:3px}
 .work-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .56s cubic-bezier(.2,.72,.2,1)}

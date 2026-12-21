@@ -104,3 +104,6 @@
 }
 
 .publish-identity-group{display:grid;gap:6px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #ffffff19}.publish-identity-group .rename-input{width:100%;box-sizing:border-box}.publish-uploader[hidden]{display:none!important}
+
+.save-dialog-actions{flex-wrap:wrap;gap:8px;align-items:center}.save-dialog-actions #publishDownload{margin-right:auto}.save-dialog-actions .modal-button{padding:10px 12px;white-space:nowrap}.save-dialog-actions #publishPublic{background:#1ed760;color:#111}.publish-dialog:has(.save-dialog-actions){width:min(480px,100%)}
+@media(max-width:420px){.save-dialog-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.save-dialog-actions #publishDownload{margin-right:0}.save-dialog-actions .modal-button{padding:10px 5px}}

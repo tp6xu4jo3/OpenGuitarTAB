@@ -83,7 +83,7 @@ function playStyleLabel(value) {
 
 function difficultyLabel(value) {
   const number = Number(value);
-  return Number.isFinite(number) && number >= 1 && number <= 5 ? `☆${Math.round(number)}` : '☆-';
+  return Number.isFinite(number) && number >= 1 && number <= 10 ? `☆${Math.round(number)}` : '☆-';
 }
 
 function createElement(tag, className, text = '') {
